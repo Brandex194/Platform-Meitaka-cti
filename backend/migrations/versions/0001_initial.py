@@ -158,17 +158,6 @@ def upgrade() -> None:
         sa.Column("processed_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
     )
 
-    op.create_table(
-        "score_rules",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")),
-        sa.Column("name", sa.String(100), nullable=False),
-        sa.Column("version", sa.Integer, nullable=False),
-        sa.Column("params", postgresql.JSONB, nullable=False),
-        sa.Column("active", sa.Boolean, nullable=False, server_default="true"),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
-        sa.UniqueConstraint("name", "version", name="uq_score_rules_name_version"),
-    )
-
     # audit_log has no RLS: Super Admin reads all rows; non-super roles filter at app level
     op.create_table(
         "audit_log",
@@ -354,7 +343,6 @@ def upgrade() -> None:
         op.execute(f"GRANT SELECT, INSERT, UPDATE ON {t} TO collector_rw")
 
     op.execute("GRANT SELECT, INSERT ON processed_events TO app_rw, collector_rw")
-    op.execute("GRANT SELECT ON score_rules TO app_rw")
     op.execute("GRANT INSERT ON audit_log TO app_rw, collector_rw")
     op.execute("GRANT SELECT ON audit_log TO app_rw")
 
@@ -371,7 +359,7 @@ def downgrade() -> None:
         "ioc_sightings", "public_iocs", "kev_entries", "epss_scores",
         "vulnerabilities", "attack_techniques", "phishing_urls",
         "ransomware_posts", "lookalike_domains",
-        "processed_events", "score_rules", "audit_log",
+        "processed_events", "audit_log",
     ]:
         op.drop_table(t)
 
