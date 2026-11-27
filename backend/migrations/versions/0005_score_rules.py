@@ -68,10 +68,8 @@ def upgrade() -> None:
 
     # Additional columns used by the scoring engine
     op.add_column("tenants", sa.Column("webhook_url", sa.String(500)))
-    op.add_column("assets", sa.Column("criticality", sa.Integer, server_default="3"))
 
 
 def downgrade() -> None:
-    op.drop_column("assets", "criticality")
     op.drop_column("tenants", "webhook_url")
     op.drop_table("score_rules")
