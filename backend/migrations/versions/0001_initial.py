@@ -18,7 +18,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 _TENANT_TABLES = [
     "assets", "asset_software", "findings", "leak_matches",
-    "scores", "score_history", "alerts", "cases", "reports",
+    "scores", "score_history", "alerts", "reports",
     "graph_nodes", "graph_edges", "integrations", "integration_secrets",
 ]
 
@@ -265,17 +265,6 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
     )
     op.create_index("ix_alerts_tenant_id", "alerts", ["tenant_id"])
-
-    op.create_table(
-        "cases",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")),
-        sa.Column("tenant_id", postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column("title", sa.String(255)),
-        sa.Column("status", sa.String(20), nullable=False, server_default=sa.text("'open'")),
-        sa.Column("assigned_to", sa.String(255)),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
-    )
-    op.create_index("ix_cases_tenant_id", "cases", ["tenant_id"])
 
     op.create_table(
         "reports",
