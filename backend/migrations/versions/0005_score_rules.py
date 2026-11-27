@@ -47,8 +47,11 @@ def upgrade() -> None:
 
     # Seed default rule version 1
     op.execute(
-        f"INSERT INTO score_rules (version, params, is_active, created_by, change_reason) "
-        f"VALUES (1, '{json.dumps(_DEFAULT_PARAMS)}'::jsonb, true, 'system', 'initial seed')"
+        sa.text(
+            "INSERT INTO score_rules (version, params, is_active, created_by, change_reason) "
+            "VALUES (1, cast(:params as jsonb), true, 'system', 'initial seed')"
+        ),
+        {"params": json.dumps(_DEFAULT_PARAMS)},
     )
 
     op.execute("GRANT SELECT, INSERT, UPDATE ON score_rules TO app_rw")
