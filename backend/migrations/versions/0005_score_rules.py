@@ -46,12 +46,22 @@ def upgrade() -> None:
                     postgresql_where=sa.text("is_active = true"))
 
     # Seed default rule version 1
+    score_rules_tbl = sa.table(
+        "score_rules",
+        sa.column("version", sa.Integer()),
+        sa.column("params", postgresql.JSONB()),
+        sa.column("is_active", sa.Boolean()),
+        sa.column("created_by", sa.String()),
+        sa.column("change_reason", sa.Text()),
+    )
     op.execute(
-        sa.text(
-            "INSERT INTO score_rules (version, params, is_active, created_by, change_reason) "
-            "VALUES (1, cast(:params as jsonb), true, 'system', 'initial seed')"
-        ),
-        {"params": json.dumps(_DEFAULT_PARAMS)},
+        score_rules_tbl.insert().values(
+            version=1,
+            params=_DEFAULT_PARAMS,
+            is_active=True,
+            created_by="system",
+            change_reason="initial seed",
+        )
     )
 
     op.execute("GRANT SELECT, INSERT, UPDATE ON score_rules TO app_rw")
