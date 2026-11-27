@@ -13,42 +13,25 @@ from sqlalchemy.ext.asyncio import create_async_engine
 DATABASE_URL = os.environ.get("DATABASE_OWNER_URL") or os.environ["DATABASE_URL"]
 
 TENANTS = [
-    {"id": "11111111-0000-0000-0000-000000000001", "name": "ACME Corp",        "slug": "acme",    "is_demo": True},
-    {"id": "11111111-0000-0000-0000-000000000002", "name": "Beta Finance",     "slug": "beta",    "is_demo": True},
-    {"id": "11111111-0000-0000-0000-000000000003", "name": "Gamma Healthcare", "slug": "gamma",   "is_demo": True},
-    {"id": "11111111-0000-0000-0000-000000000004", "name": "Delta Energy",     "slug": "delta",   "is_demo": True},
-    {"id": "11111111-0000-0000-0000-000000000005", "name": "Epsilon Retail",   "slug": "epsilon", "is_demo": True},
-]
-
-USERS = [
-    {"id": "aaaaaaaa-0000-0000-0000-000000000001", "keycloak_sub": "aaaaaaaa-0000-0000-0000-000000000001",
-     "email": "super@meitaka.demo",    "tenant_id": None,                                    "role": "super_admin"},
-    {"id": "aaaaaaaa-0000-0000-0000-000000000002", "keycloak_sub": "aaaaaaaa-0000-0000-0000-000000000002",
-     "email": "admin@acme.demo",       "tenant_id": "11111111-0000-0000-0000-000000000001",  "role": "tenant_admin"},
-    {"id": "aaaaaaaa-0000-0000-0000-000000000003", "keycloak_sub": "aaaaaaaa-0000-0000-0000-000000000003",
-     "email": "analyst@acme.demo",     "tenant_id": "11111111-0000-0000-0000-000000000001",  "role": "analyst"},
-    {"id": "aaaaaaaa-0000-0000-0000-000000000004", "keycloak_sub": "aaaaaaaa-0000-0000-0000-000000000004",
-     "email": "viewer@acme.demo",      "tenant_id": "11111111-0000-0000-0000-000000000001",  "role": "viewer"},
-    {"id": "aaaaaaaa-0000-0000-0000-000000000005", "keycloak_sub": "aaaaaaaa-0000-0000-0000-000000000005",
-     "email": "api@acme.demo",         "tenant_id": "11111111-0000-0000-0000-000000000001",  "role": "api_user"},
+    {"id": "11111111-0000-0000-0000-000000000001", "name": "ACME Corp",        "slug": "acme"},
+    {"id": "11111111-0000-0000-0000-000000000002", "name": "Beta Finance",     "slug": "beta"},
+    {"id": "11111111-0000-0000-0000-000000000003", "name": "Gamma Healthcare", "slug": "gamma"},
+    {"id": "11111111-0000-0000-0000-000000000004", "name": "Delta Energy",     "slug": "delta"},
+    {"id": "11111111-0000-0000-0000-000000000005", "name": "Epsilon Retail",   "slug": "epsilon"},
 ]
 
 ASSETS = [
     {"id": str(uuid.uuid4()), "tenant_id": "11111111-0000-0000-0000-000000000001",
-     "hostname": "prod-web-01.acme.local",  "ip_address": "10.1.1.10", "asset_type": "server"},
+     "name": "prod-web-01", "hostname": "prod-web-01.acme.local", "ip_address": "10.1.1.10"},
     {"id": str(uuid.uuid4()), "tenant_id": "11111111-0000-0000-0000-000000000001",
-     "hostname": "prod-db-01.acme.local",   "ip_address": "10.1.1.20", "asset_type": "server"},
+     "name": "prod-db-01",  "hostname": "prod-db-01.acme.local",  "ip_address": "10.1.1.20"},
     {"id": str(uuid.uuid4()), "tenant_id": "11111111-0000-0000-0000-000000000002",
-     "hostname": "finance-app.beta.local",  "ip_address": "10.2.1.10", "asset_type": "server"},
+     "name": "finance-app", "hostname": "finance-app.beta.local", "ip_address": "10.2.1.10"},
 ]
 
-IOCS = [
-    {"id": str(uuid.uuid4()), "tenant_id": "11111111-0000-0000-0000-000000000001",
-     "ioc_type": "ip",     "value": "1.2.3.4",             "source": "threatfox",
-     "source_url": "https://threatfox.abuse.ch/ioc/1/",    "retrieved_at": "2024-01-01T00:00:00Z"},
-    {"id": str(uuid.uuid4()), "tenant_id": "11111111-0000-0000-0000-000000000001",
-     "ioc_type": "domain", "value": "malware.example.com", "source": "urlhaus",
-     "source_url": "https://urlhaus.abuse.ch/host/malware.example.com/", "retrieved_at": "2024-01-01T00:00:00Z"},
+PUBLIC_IOCS = [
+    {"id": str(uuid.uuid4()), "ioc_type": "ip",     "normalized_value": "1.2.3.4"},
+    {"id": str(uuid.uuid4()), "ioc_type": "domain", "normalized_value": "malware.example.com"},
 ]
 
 
@@ -57,27 +40,20 @@ async def seed():
     async with engine.begin() as conn:
         for t in TENANTS:
             await conn.execute(text(
-                "INSERT INTO tenants (id, name, slug, is_demo) "
-                "VALUES (:id, :name, :slug, :is_demo) ON CONFLICT DO NOTHING"
+                "INSERT INTO tenants (id, name, slug) "
+                "VALUES (:id, :name, :slug) ON CONFLICT DO NOTHING"
             ), t)
-
-        for u in USERS:
-            await conn.execute(text(
-                "INSERT INTO users (id, keycloak_sub, email, tenant_id, role) "
-                "VALUES (:id, :keycloak_sub, :email, :tenant_id, :role) ON CONFLICT DO NOTHING"
-            ), u)
 
         for a in ASSETS:
             await conn.execute(text(
-                "INSERT INTO assets (id, tenant_id, hostname, ip_address, asset_type) "
-                "VALUES (:id, :tenant_id, :hostname, :ip_address, :asset_type) ON CONFLICT DO NOTHING"
+                "INSERT INTO assets (id, tenant_id, name, hostname, ip_address) "
+                "VALUES (:id, :tenant_id, :name, :hostname, :ip_address) ON CONFLICT DO NOTHING"
             ), a)
 
-        for ioc in IOCS:
+        for ioc in PUBLIC_IOCS:
             await conn.execute(text(
-                "INSERT INTO iocs (id, tenant_id, ioc_type, value, source, source_url, retrieved_at) "
-                "VALUES (:id, :tenant_id, :ioc_type, :value, :source, :source_url, :retrieved_at) "
-                "ON CONFLICT DO NOTHING"
+                "INSERT INTO public_iocs (id, ioc_type, normalized_value) "
+                "VALUES (:id, :ioc_type, :normalized_value) ON CONFLICT DO NOTHING"
             ), ioc)
 
     await engine.dispose()
