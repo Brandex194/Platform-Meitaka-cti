@@ -58,25 +58,25 @@ async def seed():
         for t in TENANTS:
             await conn.execute(text(
                 "INSERT INTO tenants (id, name, slug, is_demo) "
-                "VALUES (:id::uuid, :name, :slug, :is_demo) ON CONFLICT DO NOTHING"
+                "VALUES (:id, :name, :slug, :is_demo) ON CONFLICT DO NOTHING"
             ), t)
 
         for u in USERS:
             await conn.execute(text(
                 "INSERT INTO users (id, keycloak_sub, email, tenant_id, role) "
-                "VALUES (:id::uuid, :keycloak_sub, :email, :tenant_id::uuid, :role) ON CONFLICT DO NOTHING"
+                "VALUES (:id, :keycloak_sub, :email, :tenant_id, :role) ON CONFLICT DO NOTHING"
             ), u)
 
         for a in ASSETS:
             await conn.execute(text(
                 "INSERT INTO assets (id, tenant_id, hostname, ip_address, asset_type) "
-                "VALUES (:id::uuid, :tenant_id::uuid, :hostname, :ip_address, :asset_type) ON CONFLICT DO NOTHING"
+                "VALUES (:id, :tenant_id, :hostname, :ip_address, :asset_type) ON CONFLICT DO NOTHING"
             ), a)
 
         for ioc in IOCS:
             await conn.execute(text(
                 "INSERT INTO iocs (id, tenant_id, ioc_type, value, source, source_url, retrieved_at) "
-                "VALUES (:id::uuid, :tenant_id::uuid, :ioc_type, :value, :source, :source_url, :retrieved_at::timestamptz) "
+                "VALUES (:id, :tenant_id, :ioc_type, :value, :source, :source_url, :retrieved_at) "
                 "ON CONFLICT DO NOTHING"
             ), ioc)
 
