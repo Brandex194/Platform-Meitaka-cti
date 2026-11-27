@@ -10,7 +10,7 @@ import uuid
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-DATABASE_URL = os.environ["DATABASE_URL"]
+DATABASE_URL = os.environ.get("DATABASE_OWNER_URL") or os.environ["DATABASE_URL"]
 
 TENANTS = [
     {"id": "11111111-0000-0000-0000-000000000001", "name": "ACME Corp",        "slug": "acme",    "is_demo": True},
@@ -55,8 +55,6 @@ IOCS = [
 async def seed():
     engine = create_async_engine(DATABASE_URL, echo=False)
     async with engine.begin() as conn:
-        await conn.execute(text("SET ROLE owner"))
-
         for t in TENANTS:
             await conn.execute(text(
                 "INSERT INTO tenants (id, name, slug, is_demo) "
