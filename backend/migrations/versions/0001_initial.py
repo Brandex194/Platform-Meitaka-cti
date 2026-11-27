@@ -191,9 +191,9 @@ def upgrade() -> None:
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column("hostname", sa.String(255)),
         sa.Column("ip_address", sa.String(45)),
-        sa.Column("reachability", sa.String(10), nullable=False, server_default="'internal'"),
+        sa.Column("reachability", sa.String(10), nullable=False, server_default=sa.text("'internal'")),
         sa.Column("criticality", sa.SmallInteger, nullable=False, server_default="3"),
-        sa.Column("origin", sa.String(10), nullable=False, server_default="'manual'"),
+        sa.Column("origin", sa.String(10), nullable=False, server_default=sa.text("'manual'")),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
         sa.CheckConstraint("reachability IN ('internet','dmz','internal')", name="ck_assets_reachability"),
         sa.CheckConstraint("criticality BETWEEN 1 AND 5", name="ck_assets_criticality"),
@@ -219,7 +219,7 @@ def upgrade() -> None:
         sa.Column("finding_type", sa.String(50)),
         sa.Column("source_entity_id", postgresql.UUID(as_uuid=True)),
         sa.Column("source_entity_type", sa.String(50)),
-        sa.Column("sources", postgresql.JSONB, nullable=False, server_default="'[]'"),
+        sa.Column("sources", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'")),
         sa.Column("s_ctx", sa.Float),
         sa.Column("level", sa.String(10)),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
@@ -232,8 +232,8 @@ def upgrade() -> None:
         sa.Column("tenant_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("asset_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("assets.id")),
         sa.Column("leak_data", postgresql.JSONB),
-        sa.Column("origin", sa.String(10), nullable=False, server_default="'demo'"),
-        sa.Column("sources", postgresql.JSONB, nullable=False, server_default="'[]'"),
+        sa.Column("origin", sa.String(10), nullable=False, server_default=sa.text("'demo'")),
+        sa.Column("sources", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'")),
     )
     op.create_index("ix_leak_matches_tenant_id", "leak_matches", ["tenant_id"])
 
@@ -282,7 +282,7 @@ def upgrade() -> None:
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")),
         sa.Column("tenant_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("title", sa.String(255)),
-        sa.Column("status", sa.String(20), nullable=False, server_default="'open'"),
+        sa.Column("status", sa.String(20), nullable=False, server_default=sa.text("'open'")),
         sa.Column("assigned_to", sa.String(255)),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
     )
@@ -325,7 +325,7 @@ def upgrade() -> None:
         sa.Column("tenant_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("collector_name", sa.String(50)),
         sa.Column("enabled", sa.Boolean, nullable=False, server_default="false"),
-        sa.Column("config", postgresql.JSONB, nullable=False, server_default="'{}'"),
+        sa.Column("config", postgresql.JSONB, nullable=False, server_default=sa.text("'{}'")),
     )
     op.create_index("ix_integrations_tenant_id", "integrations", ["tenant_id"])
 
