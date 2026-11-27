@@ -1,0 +1,20 @@
+apiVersion: v2
+name: meitaka-cti
+description: Meitaka CTI — B2B Multi-Tenant Cyber Threat Intelligence Platform
+type: application
+version: 0.9.0
+appVersion: "0.9.0"
+
+dependencies:
+  - name: postgresql
+    version: "15.5.38"
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
+  - name: redis
+    version: "20.3.0"
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled
+  - name: keycloak
+    version: "22.2.5"
+    repository: https://charts.bitnami.com/bitnami
+    condition: keycloak.enabled

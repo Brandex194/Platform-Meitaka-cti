@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Report Case — {{ case.title }}</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 12pt; color: #1e293b; margin: 2cm; }
+  h1 { font-size: 18pt; border-bottom: 2px solid #1e40af; padding-bottom: 6pt; }
+  h2 { font-size: 14pt; color: #1e40af; margin-top: 20pt; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 12pt; }
+  th { background: #e2e8f0; text-align: left; padding: 6pt; font-size: 10pt; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 6pt; font-size: 10pt; }
+  .badge { display: inline-block; padding: 2pt 6pt; border-radius: 4pt; font-size: 9pt; font-weight: bold; }
+  .critical { background:#fee2e2; color:#991b1b; }
+  .high { background:#ffedd5; color:#9a3412; }
+  .medium { background:#fef9c3; color:#854d0e; }
+  .low { background:#dcfce7; color:#166534; }
+  .source-link { color: #2563eb; }
+  .meta { color: #64748b; font-size: 10pt; }
+  @media print { a { color: #1e293b; } }
+</style>
+</head>
+<body>
+<h1>Report Case: {{ case.title }}</h1>
+<p class="meta">
+  Generato: {{ generated_at }}<br>
+  Stato: <strong>{{ case.status }}</strong>
+  {% if case.level %} — Livello: <span class="badge {{ case.level }}">{{ case.level }}</span>{% endif %}<br>
+  Tenant: {{ case.tenant_id }}
+</p>
+
+{% if case.description %}
+<h2>Descrizione</h2>
+<p>{{ case.description }}</p>
+{% endif %}
+
+<h2>SLA</h2>
+<table>
+  <tr><th>Deadline</th><td>{{ case.deadline_at or '—' }}</td></tr>
+  <tr><th>Stato SLA</th><td>{{ sla_state }}</td></tr>
+  {% if hours_remaining is not none %}
+  <tr><th>Ore rimanenti</th><td>{{ "%.1f"|format(hours_remaining) }}</td></tr>
+  {% endif %}
+</table>
+
+<h2>Finding ({{ findings|length }})</h2>
+{% if not findings %}
+<p>Nessun finding collegato.</p>
+{% else %}
+{% for f in findings %}
+<table>
+  <tr>
+    <th>Finding</th>
+    <td><code>{{ f.id }}</code></td>
+    <th>Livello</th>
+    <td><span class="badge {{ f.level }}">{{ f.level }}</span></td>
+  </tr>
+  <tr>
+    <th colspan="2">Fonti ({{ f.sources|length }})</th>
+    <td colspan="2">
+      {% for s in f.sources %}
+        {% if s.url %}
+          <a href="{{ s.url }}" class="source-link">{{ s.type }}:{{ s.id }}</a>{% if not loop.last %}, {% endif %}
+        {% else %}
+          {{ s.type }}:{{ s.id }}{% if not loop.last %}, {% endif %}
+        {% endif %}
+      {% endfor %}
+    </td>
+  </tr>
+  {% if f.why %}
+  <tr>
+    <th>Punteggio</th><td>{{ "%.3f"|format(f.why.score) if f.why.score is defined else '—' }}</td>
+    <th>Regola v{{ f.why.rule_version }}</th><td>Floor: {{ f.why.floor_applied or '—' }}</td>
+  </tr>
+  {% endif %}
+</table>
+{% endfor %}
+{% endif %}
+
+{% if notes %}
+<h2>Note ({{ notes|length }})</h2>
+{% for n in notes %}
+<p><strong>{{ n.created_at }}</strong> — {{ n.body }}</p>
+{% endfor %}
+{% endif %}
+
+</body>
+</html>

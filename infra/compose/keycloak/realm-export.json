@@ -1,0 +1,94 @@
+{
+  "realm": "meitaka",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {"name": "super_admin", "composite": false},
+      {"name": "tenant_admin", "composite": false},
+      {"name": "analyst", "composite": false},
+      {"name": "viewer", "composite": false},
+      {"name": "api_user", "composite": false}
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "meitaka-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false,
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:8000/*"],
+      "webOrigins": ["+"],
+      "protocolMappers": [
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "demo-super-admin",
+      "email": "super-admin@meitaka.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["super_admin"],
+      "credentials": [{"type": "password", "value": "${DEMO_SUPER_ADMIN_PASSWORD}", "temporary": false}]
+    },
+    {
+      "username": "demo-tenant-admin",
+      "email": "tenant-admin@meitaka.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["tenant_admin"],
+      "attributes": {"tenant_id": ["${DEMO_TENANT_ID}"]},
+      "credentials": [{"type": "password", "value": "${DEMO_TENANT_ADMIN_PASSWORD}", "temporary": false}]
+    },
+    {
+      "username": "demo-analyst",
+      "email": "analyst@meitaka.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["analyst"],
+      "attributes": {"tenant_id": ["${DEMO_TENANT_ID}"]},
+      "credentials": [{"type": "password", "value": "${DEMO_ANALYST_PASSWORD}", "temporary": false}]
+    },
+    {
+      "username": "demo-viewer",
+      "email": "viewer@meitaka.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["viewer"],
+      "attributes": {"tenant_id": ["${DEMO_TENANT_ID}"]},
+      "credentials": [{"type": "password", "value": "${DEMO_VIEWER_PASSWORD}", "temporary": false}]
+    },
+    {
+      "username": "demo-api-user",
+      "email": "api-user@meitaka.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["api_user"],
+      "attributes": {"tenant_id": ["${DEMO_TENANT_ID}"]},
+      "credentials": [{"type": "password", "value": "${DEMO_API_USER_PASSWORD}", "temporary": false}]
+    }
+  ]
+}
