@@ -132,9 +132,9 @@ services:
     image: ghcr.io/misp/misp-docker/misp-core:latest
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "8081:80"
     environment:
-      MISP_BASEURL: "http://localhost:8080"
+      MISP_BASEURL: "http://localhost:8081"
       MISP_ADMIN_EMAIL: "admin@misp.local"
       MISP_ADMIN_PASSPHRASE: "changeme"
 
