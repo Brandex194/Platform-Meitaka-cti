@@ -24,6 +24,7 @@ backend/migrations/versions/__pycache__/
 node_modules/
 frontend/dist/
 frontend/.vite/
+*.tsbuildinfo
 
 # Docker
 *.log

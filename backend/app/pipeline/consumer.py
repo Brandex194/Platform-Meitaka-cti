@@ -197,8 +197,8 @@ async def process_message(msg_id: str, fields: dict) -> None:
     event_id = make_event_id(source, obs_type, value_key)
 
     async with AsyncSessionLocal() as session:
-        already = await mark_processed(session, event_id)
-        if not already:
+        is_new = await mark_processed(session, event_id)
+        if not is_new:
             return  # duplicate
 
         writer = _WRITERS.get(obs_type)

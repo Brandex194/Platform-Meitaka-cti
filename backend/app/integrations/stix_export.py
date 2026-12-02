@@ -6,9 +6,13 @@ sources raise so callers fail fast rather than produce sourceless STIX bundles.
 """
 from __future__ import annotations
 
+import logging
+
 import stix2
 
 from app.collectors.stix_io import ioc_to_stix
+
+log = logging.getLogger(__name__)
 
 
 def export_case_bundle(case_id: str, case_title: str, findings: list[dict]) -> stix2.Bundle:
@@ -44,7 +48,6 @@ def export_case_bundle(case_id: str, case_title: str, findings: list[dict]) -> s
                 sdo = stix2.parse(ioc_to_stix(ioc_type_raw, ioc_value), allow_custom=True)
                 objects.append(sdo)
             except Exception:
-                # Unknown IOC type — skip silently (logged by caller)
-                pass
+                log.warning("STIX export: skipped IOC type=%s in case %s", ioc_type_raw, case_id, exc_info=True)
 
     return stix2.Bundle(objects=objects, allow_custom=True)

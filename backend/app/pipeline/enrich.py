@@ -176,8 +176,8 @@ async def process_enriched_entity(msg_id: str, fields: dict) -> None:
     r = _r()
 
     async with AsyncSessionLocal() as session:
-        already = await mark_processed(session, event_id)
-        if not already:
+        is_new = await mark_processed(session, event_id)
+        if not is_new:
             return
 
         kev = await _get_kev(session, cve_id)

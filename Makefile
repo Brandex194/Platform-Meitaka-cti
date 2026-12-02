@@ -9,7 +9,7 @@ demo: demo-up demo-seed
 	@echo "  Keycloak : http://localhost:8080"
 	@echo "  Mail     : http://localhost:8025"
 	@echo ""
-	@echo "Demo users (password = Meitaka2024!):"
+	@echo "Demo users (password = DEMO_*_PASSWORD values from your .env):"
 	@echo "  super_admin    — super@meitaka.demo"
 	@echo "  tenant_admin   — admin@acme.demo"
 	@echo "  analyst        — analyst@acme.demo"
