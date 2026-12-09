@@ -43,31 +43,19 @@ function KeyRow({ schema }: { schema: KeySchema }) {
     }
   }
 
+  const inp = { background: 'var(--bg3)', border: '1px solid var(--border2)', borderRadius: 'var(--r-xs)', color: 'var(--text)', padding: '4px 8px', fontSize: '.78rem', outline: 'none', width: 200 }
   return (
-    <tr className="border-b border-slate-100">
-      <td className="py-2 pr-4 text-sm font-mono text-slate-700">{schema.collector}/{schema.key_name}</td>
-      <td className="py-2 pr-4 text-sm text-slate-500">{schema.description}</td>
-      <td className="py-2">
-        <div className="flex gap-2">
-          <input
-            type="password"
-            placeholder="Nuova chiave (write-only)"
-            value={value}
-            onChange={e => { setValue(e.target.value); setSaved(false) }}
-            className="border border-slate-200 rounded px-2 py-1 text-sm w-56"
-            data-testid={`key-input-${schema.collector}-${schema.key_name}`}
-            autoComplete="new-password"
-          />
-          <button
-            onClick={save}
-            disabled={!value}
-            className="rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-3 py-1 text-xs"
-            data-testid={`key-save-${schema.collector}-${schema.key_name}`}
-          >
+    <tr style={{ borderBottom: '1px solid var(--border)' }}>
+      <td style={{ padding: '8px 14px 8px 0', fontFamily: 'var(--mono)', fontSize: '.75rem', color: 'var(--accent)' }}>{schema.collector}/{schema.key_name}</td>
+      <td style={{ padding: '8px 14px 8px 0', fontSize: '.75rem', color: 'var(--text3)' }}>{schema.description}</td>
+      <td style={{ padding: '8px 0' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <input type="password" placeholder="Nuova chiave" value={value} onChange={e => { setValue(e.target.value); setSaved(false) }} style={inp} data-testid={`key-input-${schema.collector}-${schema.key_name}`} autoComplete="new-password" />
+          <button onClick={save} disabled={!value} style={{ background: 'var(--accent2)', color: '#fff', border: 'none', borderRadius: 'var(--r-xs)', padding: '4px 12px', fontSize: '.75rem', cursor: 'pointer', opacity: !value ? .5 : 1 }} data-testid={`key-save-${schema.collector}-${schema.key_name}`}>
             Salva
           </button>
-          {saved && <span className="text-green-600 text-xs self-center">✓ Salvata</span>}
-          {error && <span className="text-red-600 text-xs self-center">{error}</span>}
+          {saved && <span style={{ color: 'var(--ok)', fontSize: '.72rem' }}>✓ Salvata</span>}
+          {error && <span style={{ color: 'var(--critical)', fontSize: '.72rem' }}>{error}</span>}
         </div>
       </td>
     </tr>
@@ -89,18 +77,18 @@ export function IntegrationKeys() {
     : COLLECTOR_SCHEMAS.filter(s => ['virustotal', 'misp'].includes(s.collector))
 
   return (
-    <div className="p-6 max-w-4xl mx-auto" data-testid="integration-keys-page">
-      <h1 className="text-xl font-bold text-slate-800 mb-6">Gestione chiavi</h1>
+    <div data-testid="integration-keys-page">
+      <h1 style={{ marginBottom: 20, fontSize: '1.3rem', fontWeight: 700, color: 'var(--text)' }}>Gestione chiavi</h1>
       <Card title="Chiavi collector e integrazioni">
-        <p className="text-xs text-slate-500 px-2 pb-2">
+        <p style={{ fontSize: '.75rem', color: 'var(--text3)', paddingBottom: 10 }}>
           Le chiavi sono in sola scrittura — il valore non viene mai restituito dall'API.
         </p>
-        <table className="w-full">
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr className="text-xs text-slate-400 uppercase border-b border-slate-100">
-              <th className="text-left pb-2">Collector/chiave</th>
-              <th className="text-left pb-2">Descrizione</th>
-              <th className="text-left pb-2">Valore</th>
+            <tr style={{ fontSize: '.68rem', color: 'var(--text4)', textTransform: 'uppercase', letterSpacing: '.08em', borderBottom: '1px solid var(--border)' }}>
+              <th style={{ textAlign: 'left', paddingBottom: 6 }}>Collector/chiave</th>
+              <th style={{ textAlign: 'left', paddingBottom: 6 }}>Descrizione</th>
+              <th style={{ textAlign: 'left', paddingBottom: 6 }}>Valore</th>
             </tr>
           </thead>
           <tbody>

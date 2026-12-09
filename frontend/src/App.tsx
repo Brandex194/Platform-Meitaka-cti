@@ -6,6 +6,22 @@ import { ExposureIntelligence } from './pages/ExposureIntelligence'
 import { Cases } from './pages/Cases'
 import { CaseDetail } from './pages/CaseDetail'
 import { IntegrationKeys } from './pages/IntegrationKeys'
+import { Assets } from './pages/Assets'
+import { Alerts } from './pages/Alerts'
+import { Tenants } from './pages/Tenants'
+import { Collectors } from './pages/Collectors'
+import { ScoreRules } from './pages/ScoreRules'
+import { SecurityScanner } from './pages/SecurityScanner'
+import { RedTeam } from './pages/RedTeam'
+import { Actors } from './pages/Actors'
+import { Campaigns } from './pages/Campaigns'
+import { IOC } from './pages/IOC'
+import { DarkWeb } from './pages/DarkWeb'
+import { QuickReport } from './pages/QuickReport'
+import { Observables } from './pages/Observables'
+import { KnowledgeGraph } from './pages/KnowledgeGraph'
+import { IntelReports } from './pages/IntelReports'
+import { ImportExport } from './pages/ImportExport'
 import { getRoles, getTenantId } from './lib/keycloak'
 import type { UserProfile } from './types'
 import { hasRole } from './types'
@@ -14,7 +30,6 @@ const qc = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 })
 
-// Decoded from Keycloak token at mount — stable for the session lifetime
 function buildUser(): UserProfile {
   const kc = (window as unknown as { _kc?: { tokenParsed?: { sub?: string; email?: string } } })._kc
   return {
@@ -34,44 +49,39 @@ export function App() {
         <Layout user={user}>
           <Routes>
             <Route path="/" element={<Dashboard />} />
-            {/* Admin-only guard: redirect non-admins away */}
-            <Route
-              path="/tenants"
-              element={
-                hasRole(user, 'super_admin')
-                  ? <div className="text-slate-700">Gestione tenant (TODO passo 7+)</div>
-                  : <Navigate to="/" replace />
-              }
-            />
-            <Route
-              path="/score-rules"
-              element={
-                hasRole(user, 'super_admin')
-                  ? <div className="text-slate-700">Regole di scoring (TODO passo 7+)</div>
-                  : <Navigate to="/" replace />
-              }
-            />
-            <Route
-              path="/collectors"
-              element={
-                hasRole(user, 'super_admin', 'tenant_admin')
-                  ? <div className="text-slate-700">Collector (TODO passo 7+)</div>
-                  : <Navigate to="/" replace />
-              }
-            />
-            <Route path="/exposure" element={<ExposureIntelligence />} />
+
+            {/* Operations */}
+            <Route path="/actors" element={<Actors />} />
+            <Route path="/campaigns" element={<Campaigns />} />
             <Route path="/cases" element={<Cases />} />
             <Route path="/cases/:id" element={<CaseDetail />} />
+            <Route path="/ioc" element={<IOC />} />
+            <Route path="/darkweb" element={<DarkWeb />} />
+            <Route path="/exposure" element={<ExposureIntelligence />} />
+            <Route path="/quick-report" element={<QuickReport />} />
+            <Route path="/assets" element={<Assets />} />
+            <Route path="/alerts" element={<Alerts />} />
+            <Route path="/scanner" element={<SecurityScanner />} />
+            <Route path="/redteam" element={<RedTeam />} />
+
+            {/* Knowledge Base */}
+            <Route path="/observables" element={<Observables />} />
+            <Route path="/graph" element={<KnowledgeGraph />} />
+            <Route path="/reports" element={<IntelReports />} />
+            <Route path="/import-export" element={<ImportExport />} />
+            <Route
+              path="/collectors"
+              element={hasRole(user, 'super_admin', 'tenant_admin') ? <Collectors /> : <Navigate to="/" replace />}
+            />
             <Route
               path="/keys"
-              element={
-                hasRole(user, 'super_admin', 'tenant_admin')
-                  ? <IntegrationKeys />
-                  : <Navigate to="/" replace />
-              }
+              element={hasRole(user, 'super_admin', 'tenant_admin') ? <IntegrationKeys /> : <Navigate to="/" replace />}
             />
-            <Route path="/assets"  element={<div className="text-slate-700">Asset (TODO)</div>} />
-            <Route path="/alerts"  element={<div className="text-slate-700">Alert (TODO)</div>} />
+
+            {/* Management (super_admin only) */}
+            <Route path="/tenants" element={hasRole(user, 'super_admin') ? <Tenants /> : <Navigate to="/" replace />} />
+            <Route path="/score-rules" element={hasRole(user, 'super_admin') ? <ScoreRules /> : <Navigate to="/" replace />} />
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>

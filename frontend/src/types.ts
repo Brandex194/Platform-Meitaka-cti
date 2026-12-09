@@ -141,6 +141,96 @@ export interface ExposureJob {
   result?: ExposureResult
 }
 
+// --- Assets ---
+export interface Asset {
+  id: string
+  tenant_id: string
+  name: string
+  reachability: string | null
+  criticality: number | null
+  software: Array<{ cpe: string; version: string | null }> | null
+  created_at: string
+}
+
+// --- Tenants ---
+export interface Tenant {
+  id: string
+  name: string
+  sector: string | null
+  created_at: string
+}
+
+export interface TenantExposureSummary {
+  id: string
+  name: string
+  exposure: ExposureResult | null
+}
+
+// --- Quick Report ---
+export interface QuickReportCve {
+  cve_id: string
+  cvss_base_score: number | null
+  epss: number | null
+  in_kev: boolean
+  known_ransomware_campaign_use: string | null
+  kev_date_added: string | null
+  source_url: string | null
+}
+
+export interface QuickReportCampaign {
+  group_name: string
+  observations: number
+  last_seen: string
+}
+
+export interface QuickReportIoc {
+  id: string
+  level: Level
+  sources: Array<{ type: string; id: string; url?: string }>
+  created_at: string
+  asset_name: string
+}
+
+export interface QuickReportData {
+  tenant: { id: string | null; name: string }
+  generated_at: string
+  cves: QuickReportCve[]
+  campaigns: QuickReportCampaign[]
+  exposure: ExposureResult | null
+  ioc_matches: QuickReportIoc[]
+}
+
+// --- Collectors ---
+export interface CollectorInfo {
+  name: string
+  enabled: boolean
+  mode: 'live' | 'fixture' | 'disabled'
+  missing_keys: string[]
+  keys: Array<{ name: string; last4: string }>
+}
+
+// --- Alerts ---
+export interface Alert {
+  id: string
+  tenant_id: string
+  entity_type: string
+  entity_id: string
+  level_from: string | null
+  level_to: string
+  score: number
+  created_at: string
+  why: unknown
+}
+
+// --- ScoreRule ---
+export interface ScoreRule {
+  id: number
+  params: Record<string, number>
+  created_at: string
+  changed_by: string
+  reason: string
+}
+
 export interface UserProfile {
   sub: string
   email: string

@@ -1,5 +1,5 @@
 import { getToken } from './keycloak'
-import type { AttackGraph, Case, DashboardSummary, ExposureJob } from '../types'
+import type { Alert, Asset, AttackGraph, Case, CollectorInfo, DashboardSummary, ExposureJob, QuickReportData, ScoreRule, Tenant } from '../types'
 
 const BASE = '/api/v1'
 
@@ -24,14 +24,29 @@ export const api = {
     summary: () => apiFetch<DashboardSummary>('/dashboard/summary'),
   },
   assets: {
+    list: () => apiFetch<Asset[]>('/assets'),
     score: (id: string) => apiFetch<{ score: number; level: string; why: unknown[] }>(`/assets/${id}/score`),
   },
+  tenants: {
+    list: () => apiFetch<Tenant[]>('/tenants'),
+    create: (body: { name: string; sector?: string }) =>
+      apiFetch<Tenant>('/tenants', { method: 'POST', body: JSON.stringify(body) }),
+  },
   collectors: {
+    list: () => apiFetch<CollectorInfo[]>('/collectors'),
     setKey: (name: string, keyName: string, value: string) =>
       apiFetch(`/collectors/${name}/key`, {
-        method: 'POST',
+        method: 'PUT',
         body: JSON.stringify({ key_name: keyName, value }),
       }),
+  },
+  alerts: {
+    list: () => apiFetch<Alert[]>('/alerts'),
+  },
+  scoreRules: {
+    active: () => apiFetch<ScoreRule>('/score-rules/active'),
+    update: (params: Record<string, number>, reason: string) =>
+      apiFetch<ScoreRule>('/score-rules', { method: 'PUT', body: JSON.stringify({ params, reason }) }),
   },
   cases: {
     list: (status?: string) => apiFetch<Case[]>(`/cases${status ? `?status=${status}` : ''}`),
@@ -46,8 +61,18 @@ export const api = {
       apiFetch(`/cases/${caseId}/findings/${findingId}`, { method: 'POST' }),
   },
   exposure: {
-    analyze: () => apiFetch<{ job_id: string; status: string }>('/exposure/analyze', { method: 'POST' }),
+    analyze: (tenantId?: string) => apiFetch<{ job_id: string; status: string }>(
+      `/exposure/analyze${tenantId ? `?tenant_id=${tenantId}` : ''}`, { method: 'POST' }
+    ),
     job: (jobId: string) => apiFetch<ExposureJob>(`/exposure/jobs/${jobId}`),
-    last: () => apiFetch<ExposureJob>('/exposure/last'),
+    last: (tenantId?: string) => apiFetch<ExposureJob>(
+      `/exposure/last${tenantId ? `?tenant_id=${tenantId}` : ''}`
+    ),
+    allTenants: () => apiFetch<import('../types').TenantExposureSummary[]>('/exposure/tenants-overview'),
+  },
+  reports: {
+    quick: (tenantId?: string) => apiFetch<QuickReportData>(
+      `/reports/quick${tenantId ? `?tenant_id=${tenantId}` : ''}`
+    ),
   },
 }

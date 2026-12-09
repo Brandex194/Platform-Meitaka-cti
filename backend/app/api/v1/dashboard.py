@@ -39,13 +39,14 @@ async def _active_campaigns(session, min_obs: int, days: int) -> list[dict]:
     rows = await session.execute(
         text("""
             SELECT
-                COALESCE(data->>'malware_family', data->>'threat_actor', data->>'tags') AS family,
-                origin,
+                group_name AS family,
+                'ransomware_live' AS origin,
                 count(*) AS observations,
                 max(retrieved_at) AS last_seen
-            FROM ioc_sightings
-            WHERE retrieved_at >= now() - (:days || ' days')::interval
-            GROUP BY family, origin
+            FROM ransomware_posts
+            WHERE retrieved_at >= now() - make_interval(days => :days)
+              AND group_name IS NOT NULL
+            GROUP BY group_name
             HAVING count(*) >= :min_obs
             ORDER BY observations DESC
             LIMIT 20

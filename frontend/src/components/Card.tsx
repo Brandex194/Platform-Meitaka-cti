@@ -9,16 +9,11 @@ interface CardProps {
 
 export function Card({ title, children, className, 'data-testid': testId }: CardProps) {
   return (
-    <div
-      data-testid={testId}
-      className={`rounded-xl border border-slate-200 bg-white shadow-sm${className ? ` ${className}` : ''}`}
-    >
-      <div className="border-b border-slate-100 px-5 py-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          {title}
-        </h2>
+    <div data-testid={testId} className={`cti-card${className ? ` ${className}` : ''}`}>
+      <div className="cti-card-header">
+        <h2 className="cti-card-title">{title}</h2>
       </div>
-      <div className="p-5">{children}</div>
+      <div className="cti-card-body">{children}</div>
     </div>
   )
 }

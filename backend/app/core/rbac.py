@@ -18,10 +18,14 @@ def require_roles(*roles: str):
 
 
 def require_tenant_roles(*roles: str):
-    """Like require_roles but also ensures the user has a tenant_id."""
+    """Like require_roles but also ensures the user has a tenant_id.
+    super_admin is exempt from the tenant check — they supply tenant via query param or impersonation header.
+    """
     async def _dep(user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
         if not user.has_role(*roles):
             raise _403
+        if user.is_super_admin:
+            return user
         if not user.tenant_id and not user.effective_tenant_id:
             raise _403
         return user
