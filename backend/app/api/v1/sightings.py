@@ -1,5 +1,7 @@
 """IOC Sightings — public threat intelligence sighting log."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 
@@ -7,11 +9,13 @@ from app.core.rbac import get_tenant_session
 
 router = APIRouter(tags=["sightings"])
 
+IocType = Literal["ip", "domain", "hash", "url", "email", "file"]
+
 
 @router.get("/sightings")
 async def list_sightings(
     limit: int = Query(100, ge=1, le=500),
-    ioc_type: str | None = Query(None),
+    ioc_type: IocType | None = Query(None),
     deps=Depends(get_tenant_session),
 ):
     session, _ = deps
