@@ -61,9 +61,13 @@ def _extract_cvss(cve: dict) -> float | None:
 
 
 async def _write_kev_entry(session, data: dict, source_url: str, retrieved_at: datetime) -> None:
+    from datetime import date as date_type
+
     cve = data.get("cveID", "")
     if not cve:
         return
+    raw_date = data.get("dateAdded")
+    parsed_date = date_type.fromisoformat(raw_date) if raw_date else None
     await session.execute(
         text("""
             INSERT INTO kev_entries (cve_id, date_added, vendor_project, product,
@@ -73,7 +77,7 @@ async def _write_kev_entry(session, data: dict, source_url: str, retrieved_at: d
         """),
         {
             "cve": cve,
-            "date": data.get("dateAdded"),
+            "date": parsed_date,
             "vendor": data.get("vendorProject"),
             "product": data.get("product"),
             "vname": data.get("vulnerabilityName"),
@@ -169,7 +173,7 @@ async def _write_attack_technique(
     await session.execute(
         text("""
             INSERT INTO attack_techniques (technique_id, name, description, tactics, source_url, retrieved_at)
-            VALUES (:tid, :name, :desc, :tactics::jsonb, :src, :ret)
+            VALUES (:tid, :name, :desc, CAST(:tactics AS jsonb), :src, :ret)
             ON CONFLICT (technique_id) DO UPDATE SET
               name = EXCLUDED.name, description = EXCLUDED.description,
               tactics = EXCLUDED.tactics, retrieved_at = EXCLUDED.retrieved_at
@@ -223,7 +227,7 @@ async def process_message(msg_id: str, fields: dict) -> None:
 async def consume_batch(count: int = 100) -> int:
     """Read up to `count` messages from raw-observations and process them. Returns processed count."""
     r = _redis()
-    messages = r.xread({STREAM: "0-0"}, count=count, block=0)
+    messages = r.xread({STREAM: "0-0"}, count=count, block=100)
     processed = 0
     for _stream, entries in messages or []:
         for msg_id, fields in entries:
@@ -232,6 +236,7 @@ async def consume_batch(count: int = 100) -> int:
             if failures >= MAX_RETRIES:
                 r.xadd(DEAD_STREAM, {**fields, "original_id": msg_id, "failures": failures})
                 r.delete(fail_key)
+                r.xdel(STREAM, msg_id)
                 continue
             try:
                 await process_message(msg_id, fields)

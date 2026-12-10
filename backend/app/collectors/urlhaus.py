@@ -1,19 +1,16 @@
 """URLhaus (abuse.ch) collector — non-commercial fair use."""
 
-import csv
-import io
-
 import httpx
 import redis
 
 from app.collectors.base import BaseCollector, register
 
-_URL = "https://urlhaus.abuse.ch/downloads/csv_recent/"
+_URL = "https://urlhaus-api.abuse.ch/v1/urls/recent/"
 
 
 class UrlhausCollector(BaseCollector):
     name = "urlhaus"
-    required_keys = []
+    required_keys = ["auth_key"]
     schedule = "0 */2 * * *"
 
     async def collect(self, keys: dict) -> None:
@@ -22,13 +19,11 @@ class UrlhausCollector(BaseCollector):
         r = redis.from_url(str(settings.redis_url))
 
         async with httpx.AsyncClient(timeout=60) as client:
-            resp = await client.get(_URL)
+            resp = await client.post(_URL, data={"limit": 1000})
             resp.raise_for_status()
 
-        # URLhaus CSV has comment lines starting with #
-        lines = [ln for ln in resp.text.splitlines() if not ln.startswith("#")]
-        reader = csv.DictReader(io.StringIO("\n".join(lines)))
-        for row in reader:
+        body = resp.json()
+        for row in body.get("urls") or []:
             if row.get("url"):
                 self._publish(r, "phishing_url", _URL, row)
 

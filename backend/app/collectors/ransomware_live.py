@@ -18,7 +18,7 @@ class RansomwareLiveCollector(BaseCollector):
 
         r = redis.from_url(str(settings.redis_url))
 
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
             resp = await client.get(_URL)
             resp.raise_for_status()
 

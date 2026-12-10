@@ -1,8 +1,10 @@
+import { useNavigate } from 'react-router-dom'
 import type { RiskClient } from '../types'
 import { Card } from '../components/Card'
 import { LevelBadge } from '../components/LevelBadge'
 
 export function RiskClients({ data }: { data: RiskClient[] }) {
+  const navigate = useNavigate()
   return (
     <Card title="Clienti a rischio" data-testid="card-risk-clients">
       {data.length === 0 ? (
@@ -10,7 +12,12 @@ export function RiskClients({ data }: { data: RiskClient[] }) {
       ) : (
         <ul>
           {data.map(a => (
-            <li key={a.id} className="cti-row">
+            <li
+              key={a.id}
+              className="cti-row"
+              onClick={() => navigate('/exposure')}
+              style={{ cursor: 'pointer' }}
+            >
               <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontWeight: 500, color: 'var(--text)' }}>{a.name}</span>
                 {a.reachability && <span style={{ fontSize: '.72rem', color: 'var(--text3)' }}>{a.reachability}</span>}
@@ -21,9 +28,7 @@ export function RiskClients({ data }: { data: RiskClient[] }) {
                 </span>
               )}
               <LevelBadge level={a.level} />
-              <a href={`/api/v1/assets/${a.id}/score`} style={{ fontSize: '.72rem', color: 'var(--accent)', textDecoration: 'none' }} target="_blank" rel="noopener noreferrer">
-                Dettaglio
-              </a>
+              <span style={{ fontSize: '.72rem', color: 'var(--accent)' }}>→</span>
             </li>
           ))}
         </ul>

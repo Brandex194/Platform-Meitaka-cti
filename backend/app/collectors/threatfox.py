@@ -10,7 +10,7 @@ _URL = "https://threatfox-api.abuse.ch/api/v1/"
 
 class ThreatfoxCollector(BaseCollector):
     name = "threatfox"
-    required_keys = []
+    required_keys = ["auth_key"]
     schedule = "0 */3 * * *"
 
     async def collect(self, keys: dict) -> None:
