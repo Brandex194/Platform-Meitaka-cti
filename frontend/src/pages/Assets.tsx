@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { LevelBadge } from '../components/LevelBadge'
+import type { Level } from '../types'
 
 const REACH_LABEL: Record<string, string> = {
   internet: 'Internet', dmz: 'DMZ', partner: 'Partner', internal: 'Interno',
@@ -11,13 +12,28 @@ const REACH_COLOR: Record<string, string> = {
   internet: 'var(--critical)', dmz: 'var(--high)', partner: 'var(--medium)', internal: 'var(--low)',
 }
 
-type Asset = { id: string; name: string; reachability: string | null; criticality: number | null }
+type AssetItem = {
+  id: string; name: string; reachability: string | null; criticality: number | null
+  client?: string; demoScore?: { score: number; level: Level }
+}
+
+const DEMO_ASSETS: AssetItem[] = [
+  { id: 'demo-a1', name: 'finance-app.betafinance.it', reachability: 'internet', criticality: 1, client: 'Beta Finance',      demoScore: { score: 91, level: 'critical' } },
+  { id: 'demo-a2', name: 'payment-gw.betafinance.it',  reachability: 'internet', criticality: 1, client: 'Beta Finance',      demoScore: { score: 72, level: 'high'     } },
+  { id: 'demo-a3', name: 'erp-portal.acmecorp.com',    reachability: 'dmz',      criticality: 2, client: 'ACME Corp',         demoScore: { score: 65, level: 'high'     } },
+  { id: 'demo-a4', name: 'dev-server.acmecorp.com',    reachability: 'internal', criticality: 3, client: 'ACME Corp',         demoScore: { score: 32, level: 'medium'   } },
+  { id: 'demo-a5', name: 'patient-portal.gamma-h.it',  reachability: 'internet', criticality: 1, client: 'Gamma Healthcare',  demoScore: { score: 78, level: 'critical' } },
+  { id: 'demo-a6', name: 'scada-interface.deltaen.it', reachability: 'internet', criticality: 1, client: 'Delta Energy',      demoScore: { score: 88, level: 'critical' } },
+  { id: 'demo-a7', name: 'corp-vpn.deltaen.it',        reachability: 'dmz',      criticality: 2, client: 'Delta Energy',      demoScore: { score: 44, level: 'medium'   } },
+  { id: 'demo-a8', name: 'ecommerce-fe.epsretail.com', reachability: 'internet', criticality: 2, client: 'Epsilon Retail',    demoScore: { score: 54, level: 'medium'   } },
+]
 
 function AssetScore({ id }: { id: string }) {
   const { data: score } = useQuery({
     queryKey: ['asset-score', id],
     queryFn: () => api.assets.score(id),
     staleTime: 60_000,
+    enabled: !id.startsWith('demo-'),
   })
   if (!score) return <span style={{ color: 'var(--text4)', fontSize: '.72rem', fontFamily: 'var(--mono)' }}>—</span>
   return (
@@ -30,14 +46,27 @@ function AssetScore({ id }: { id: string }) {
   )
 }
 
+function DemoAssetScore({ s }: { s: { score: number; level: Level } }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <LevelBadge level={s.level} />
+      <span style={{ fontFamily: 'var(--mono)', fontSize: '.75rem', color: 'var(--text2)' }}>
+        {s.score}<span style={{ color: 'var(--text4)' }}>/100</span>
+      </span>
+    </div>
+  )
+}
+
 export function Assets() {
   const { data, isLoading, error } = useQuery({
     queryKey: ['assets'],
     queryFn: api.assets.list,
   })
-  const [selected, setSelected] = useState<Asset | null>(null)
+  const [selected, setSelected] = useState<AssetItem | null>(null)
 
-  const items: Asset[] = data ?? []
+  const isDemo = !isLoading && (data?.length ?? 0) === 0
+  const items: AssetItem[] = isDemo ? DEMO_ASSETS : (data ?? []).map(a => ({ id: a.id, name: a.name, reachability: a.reachability, criticality: a.criticality }))
+
   const internetCount = items.filter(a => a.reachability === 'internet').length
   const p1Count = items.filter(a => a.criticality === 1).length
 
@@ -46,7 +75,10 @@ export function Assets() {
       <div style={{ flex: selected ? '0 0 340px' : '1', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <h1 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)' }}>Asset</h1>
-          <span style={{ fontFamily: 'var(--mono)', fontSize: '.72rem', color: 'var(--text3)' }}>{items.length} asset</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {isDemo && <span style={{ fontSize: '.62rem', color: 'var(--medium)', fontFamily: 'var(--mono)', background: 'rgba(234,179,8,.08)', padding: '1px 6px', borderRadius: 3, border: '1px solid rgba(234,179,8,.2)' }}>demo</span>}
+            <span style={{ fontFamily: 'var(--mono)', fontSize: '.72rem', color: 'var(--text3)' }}>{items.length} asset</span>
+          </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, marginBottom: 8 }}>
@@ -64,7 +96,6 @@ export function Assets() {
 
         {isLoading && <p style={{ color: 'var(--text3)', fontSize: '.82rem', fontFamily: 'var(--mono)' }}>Caricamento…</p>}
         {error && <p style={{ color: 'var(--critical)', fontSize: '.82rem' }}>Errore nel caricamento.</p>}
-        {!isLoading && items.length === 0 && <p style={{ color: 'var(--text3)', fontSize: '.82rem' }}>Nessun asset configurato.</p>}
 
         {items.map(a => {
           const isSelected = selected?.id === a.id
@@ -81,11 +112,16 @@ export function Assets() {
                   </span>
                 )}
               </div>
-              {a.reachability && (
-                <div style={{ fontSize: '.71rem', color: reachColor, fontFamily: 'var(--mono)' }}>
-                  {REACH_LABEL[a.reachability] ?? a.reachability}
-                </div>
-              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {a.reachability && (
+                  <div style={{ fontSize: '.71rem', color: reachColor, fontFamily: 'var(--mono)' }}>
+                    {REACH_LABEL[a.reachability] ?? a.reachability}
+                  </div>
+                )}
+                {a.client && (
+                  <div style={{ fontSize: '.71rem', color: 'var(--text4)', fontFamily: 'var(--mono)' }}>· {a.client}</div>
+                )}
+              </div>
             </div>
           )
         })}
@@ -97,6 +133,7 @@ export function Assets() {
             <div>
               <div style={{ fontSize: '.63rem', color: 'var(--text4)', fontFamily: 'var(--mono)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 4 }}>Asset</div>
               <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', margin: 0 }}>{selected.name}</h2>
+              {selected.client && <div style={{ fontSize: '.72rem', color: 'var(--accent)', marginTop: 3, opacity: .7 }}>{selected.client}</div>}
             </div>
             <button onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', fontSize: '1rem' }}>✕</button>
           </div>
@@ -115,7 +152,10 @@ export function Assets() {
 
           <div>
             <div style={{ fontSize: '.63rem', color: 'var(--text4)', fontFamily: 'var(--mono)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 6 }}>Exposure Score</div>
-            <AssetScore id={selected.id} />
+            {selected.demoScore
+              ? <DemoAssetScore s={selected.demoScore} />
+              : <AssetScore id={selected.id} />
+            }
           </div>
         </div>
       )}
