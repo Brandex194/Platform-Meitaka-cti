@@ -1,5 +1,5 @@
 import { ensureToken } from './keycloak'
-import type { Alert, Asset, AttackGraph, Case, CollectorInfo, DashboardSummary, ExposureJob, QuickReportData, ScoreRule, Tenant } from '../types'
+import type { Alert, Asset, AttackGraph, Case, CollectorInfo, DashboardSummary, ExposureJob, GraphData, IntelReport, QuickReportData, ScoreRule, Tenant, ThreatActor } from '../types'
 
 const BASE = '/api/v1'
 
@@ -89,6 +89,15 @@ export const api = {
       `/sightings?limit=${limit}${ioc_type ? `&ioc_type=${ioc_type}` : ''}`
     ),
     stats: () => apiFetch<{ total: number; sources: number; ioc_types: number; last_24h: number; last_7d: number }>('/sightings/stats'),
+  },
+  actors: {
+    list: (limit = 100) => apiFetch<ThreatActor[]>(`/actors?limit=${limit}`),
+  },
+  intelReports: {
+    list: () => apiFetch<IntelReport[]>('/intel-reports'),
+  },
+  graph: {
+    data: () => apiFetch<GraphData>('/graph'),
   },
   victimology: {
     sectors: () => apiFetch<{ sector: string; count: number; groups: number; latest: string | null }[]>('/victimology/sectors'),

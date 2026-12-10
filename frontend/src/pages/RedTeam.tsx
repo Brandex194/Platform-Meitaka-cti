@@ -1,5 +1,11 @@
 import { useState } from 'react'
 
+const DemoBanner = () => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', background: 'var(--bg4)', borderRadius: 'var(--r-sm)', marginBottom: 12, border: '1px solid var(--border2)' }}>
+    <span style={{ fontSize: '.72rem', color: 'var(--medium)', fontFamily: 'var(--mono)' }}>⚠ Dati dimostrativi — funzionalità Red Team non ancora attiva</span>
+  </div>
+)
+
 type RTView = 'overview' | 'mitre' | 'playbook'
 
 const MITRE_TACTICS = [
@@ -39,7 +45,9 @@ export function RedTeam() {
   )
 
   return (
-    <div data-testid="redteam-page" style={{ display: 'flex', height: 'calc(100vh - 100px)', overflow: 'hidden', gap: 0 }}>
+    <div data-testid="redteam-page" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 100px)', overflow: 'hidden' }}>
+      <DemoBanner />
+    <div style={{ display: 'flex', flex: 1, overflow: 'hidden', gap: 0 }}>
       {/* Left nav */}
       <div style={{ width: 180, flexShrink: 0, background: 'var(--bg2)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflowY: 'auto', padding: '10px 8px' }}>
         <div style={{ padding: '2px 4px 10px', borderBottom: '1px solid var(--border)', marginBottom: 8 }}>
@@ -137,6 +145,7 @@ export function RedTeam() {
           </div>
         )}
       </div>
+    </div>
     </div>
   )
 }

@@ -1,5 +1,44 @@
 export type Level = 'low' | 'medium' | 'high' | 'critical'
 
+export interface ThreatActor {
+  name: string
+  victim_count: number
+  sectors: string[] | null
+  first_seen: string | null
+  last_seen: string | null
+}
+
+export interface IntelReport {
+  id: string
+  title: string
+  date: string
+  type: string
+  tlp: string
+  confidence: number
+  summary: string
+  iocs: string[]
+  mitre: string[]
+  affected: string
+}
+
+export interface GraphNode {
+  id: string
+  type: 'group' | 'sector' | 'ioc_type'
+  label: string
+  count: number
+}
+
+export interface GraphEdge {
+  source: string
+  target: string
+  weight: number
+}
+
+export interface GraphData {
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+}
+
 export interface Campaign {
   family: string | null
   observations: number

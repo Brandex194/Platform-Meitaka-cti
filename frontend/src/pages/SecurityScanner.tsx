@@ -1,5 +1,11 @@
 import { useState } from 'react'
 
+const DemoBanner = () => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', background: 'var(--bg4)', borderRadius: 'var(--r-sm)', marginBottom: 12, border: '1px solid var(--border2)' }}>
+    <span style={{ fontSize: '.72rem', color: 'var(--medium)', fontFamily: 'var(--mono)' }}>⚠ Dati dimostrativi — scanner non connesso a agent reali</span>
+  </div>
+)
+
 type ScanStatus = 'idle' | 'running' | 'done'
 type ScanResult = { check: string; status: 'ok' | 'warn' | 'fail'; detail: string }
 
@@ -47,7 +53,9 @@ export function SecurityScanner() {
   const summary = results ? { ok: results.filter(r => r.status === 'ok').length, warn: results.filter(r => r.status === 'warn').length, fail: results.filter(r => r.status === 'fail').length } : null
 
   return (
-    <div data-testid="scanner-page" style={{ display: 'flex', height: 'calc(100vh - 100px)', overflow: 'hidden', gap: 0 }}>
+    <div data-testid="scanner-page" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 100px)', overflow: 'hidden' }}>
+      <DemoBanner />
+    <div style={{ display: 'flex', flex: 1, overflow: 'hidden', gap: 0 }}>
       {/* Sidebar */}
       <div style={{ width: 240, flexShrink: 0, background: 'var(--bg2)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
         <div style={{ padding: '10px 11px', borderBottom: '1px solid var(--border)' }}>
@@ -138,6 +146,7 @@ export function SecurityScanner() {
           </div>
         )}
       </div>
+    </div>
     </div>
   )
 }

@@ -1,3 +1,9 @@
+const DemoBanner = () => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', background: 'var(--bg4)', borderRadius: 'var(--r-sm)', marginBottom: 12, border: '1px solid var(--border2)' }}>
+    <span style={{ fontSize: '.72rem', color: 'var(--medium)', fontFamily: 'var(--mono)' }}>⚠ Dati dimostrativi — connettore dark web non attivo</span>
+  </div>
+)
+
 export function DarkWeb() {
   const sources = [
     { name: 'RansomWatch', dot: 'var(--high)', status: 'online', count: 247 },
@@ -15,7 +21,9 @@ export function DarkWeb() {
   const sevColor = (s: string) => s === 'critical' ? 'var(--critical)' : s === 'high' ? 'var(--high)' : 'var(--medium)'
 
   return (
-    <div data-testid="darkweb-page" style={{ display: 'flex', height: 'calc(100vh - 100px)', overflow: 'hidden', gap: 0 }}>
+    <div data-testid="darkweb-page" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 100px)', overflow: 'hidden' }}>
+      <DemoBanner />
+    <div style={{ display: 'flex', flex: 1, overflow: 'hidden', gap: 0 }}>
       {/* Sources sidebar */}
       <div style={{ width: 200, flexShrink: 0, background: 'var(--bg2)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
         <div style={{ padding: '10px 11px', borderBottom: '1px solid var(--border)', fontSize: '.82rem', fontWeight: 600, color: 'var(--text)' }}>Dark Web Monitoring</div>
@@ -57,6 +65,7 @@ export function DarkWeb() {
           ))}
         </div>
       </div>
+    </div>
     </div>
   )
 }
