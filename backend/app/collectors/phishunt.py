@@ -1,4 +1,5 @@
 """phishunt.io collector — CC0, no key required."""
+
 import httpx
 import redis
 
@@ -14,6 +15,7 @@ class PhishuntCollector(BaseCollector):
 
     async def collect(self, keys: dict) -> None:
         from app.core.config import settings
+
         r = redis.from_url(str(settings.redis_url))
 
         async with httpx.AsyncClient(timeout=30) as client:

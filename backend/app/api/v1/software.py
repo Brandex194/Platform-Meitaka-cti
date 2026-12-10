@@ -2,6 +2,7 @@
 
 No free-text → CPE auto-mapping: the user must pick from NVD's dictionary.
 """
+
 import uuid
 
 import httpx

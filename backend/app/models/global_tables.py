@@ -1,4 +1,5 @@
 """Global (non-tenant) tables: written only by collectors, read-only for the app."""
+
 import uuid
 from datetime import datetime
 
@@ -21,15 +22,21 @@ class Vulnerability(Base):
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
     retrieved_at: Mapped[datetime] = mapped_column(nullable=False)
 
-    kev_entry: Mapped["KevEntry | None"] = relationship(back_populates="vulnerability", uselist=False)
-    epss_score: Mapped["EpssScore | None"] = relationship(back_populates="vulnerability", uselist=False)
+    kev_entry: Mapped["KevEntry | None"] = relationship(
+        back_populates="vulnerability", uselist=False
+    )
+    epss_score: Mapped["EpssScore | None"] = relationship(
+        back_populates="vulnerability", uselist=False
+    )
 
 
 class KevEntry(Base):
     __tablename__ = "kev_entries"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    cve_id: Mapped[str] = mapped_column(String(20), ForeignKey("vulnerabilities.cve_id"), unique=True, nullable=False)
+    cve_id: Mapped[str] = mapped_column(
+        String(20), ForeignKey("vulnerabilities.cve_id"), unique=True, nullable=False
+    )
     date_added: Mapped[datetime | None] = mapped_column(Date)
     vendor_project: Mapped[str | None] = mapped_column(String(255))
     product: Mapped[str | None] = mapped_column(String(255))
@@ -45,7 +52,9 @@ class EpssScore(Base):
     __tablename__ = "epss_scores"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    cve_id: Mapped[str] = mapped_column(String(20), ForeignKey("vulnerabilities.cve_id"), unique=True, nullable=False)
+    cve_id: Mapped[str] = mapped_column(
+        String(20), ForeignKey("vulnerabilities.cve_id"), unique=True, nullable=False
+    )
     score: Mapped[float | None] = mapped_column(Float)
     percentile: Mapped[float | None] = mapped_column(Float)
     model_version: Mapped[str | None] = mapped_column(String(50))
@@ -83,7 +92,9 @@ class IocSighting(Base):
     __tablename__ = "ioc_sightings"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    ioc_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("public_iocs.id"), nullable=False)
+    ioc_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("public_iocs.id"), nullable=False
+    )
     source: Mapped[str | None] = mapped_column(String(100))
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
     retrieved_at: Mapped[datetime] = mapped_column(nullable=False)

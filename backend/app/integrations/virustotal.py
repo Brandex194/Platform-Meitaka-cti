@@ -4,6 +4,7 @@ Rate limit: 4 requests/minute per tenant key (sliding window via Redis INCR).
 Cache:      results cached 24 h in Redis (key = sha256 of ioc_value).
 Security:   API key never logged or returned in responses.
 """
+
 from __future__ import annotations
 
 import hashlib

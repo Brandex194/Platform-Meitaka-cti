@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     keycloak_server_url: str = "http://keycloak:8080"
     keycloak_realm: str = "meitaka"
     keycloak_client_id: str = "meitaka-api"
-    keycloak_client_secret: str = "change_me"
+    keycloak_client_secret: str = "change_me"  # noqa: S105
 
     # Encryption (AES-GCM master key, 32-byte, base64-encoded)
     encryption_master_key: str = "change_me"

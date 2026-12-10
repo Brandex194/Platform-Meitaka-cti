@@ -5,11 +5,10 @@ fires alerts on transitions, and returns the full why payload.
 
 Called by: Celery task (recalculate_scores) and the score API endpoint.
 """
+
 from __future__ import annotations
 
-import json
 import logging
-from datetime import datetime, timezone
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,7 +26,6 @@ from app.scoring.formulas import (
     recency_factor,
     s_base,
     s_ctx,
-    tenant_effective_level,
 )
 from app.scoring.rules import get_active_rule
 
@@ -37,8 +35,7 @@ log = logging.getLogger(__name__)
 _REACH = {"internet_facing": 1.0, "dmz": 0.7, "partner": 0.7, "internal": 0.4}
 
 # Base confidence per collector (spec)
-_BASE_CONFIDENCE = {"kev": 0.95, "nvd": 0.90, "urlhaus": 0.70,
-                    "threatfox": 0.70, "phishunt": 0.70}
+_BASE_CONFIDENCE = {"kev": 0.95, "nvd": 0.90, "urlhaus": 0.70, "threatfox": 0.70, "phishunt": 0.70}
 
 
 def _combine_confidence(confidences: list[float]) -> float:
@@ -47,15 +44,23 @@ def _combine_confidence(confidences: list[float]) -> float:
         return 0.5
     result = 1.0
     for c in confidences:
-        result *= (1.0 - c)
+        result *= 1.0 - c
     return 1.0 - result
 
 
 def _build_why(
-    cve_id: str, severity: float, confidence: float, recency: float,
-    reachability: float, lhood: float, criticality: int,
-    is_kev: bool, epss: float | None, floor_applied: str | None,
-    rule_version: int, sources: list,
+    cve_id: str,
+    severity: float,
+    confidence: float,
+    recency: float,
+    reachability: float,
+    lhood: float,
+    criticality: int,
+    is_kev: bool,
+    epss: float | None,
+    floor_applied: str | None,
+    rule_version: int,
+    sources: list,
 ) -> dict:
     return {
         "factors": {
@@ -119,8 +124,6 @@ async def compute_asset_score(
     scored: list[tuple[float, dict]] = []
     for f in findings:
         sources = f["sources"] or []
-        source_ids = [s.get("type", "") for s in sources]
-
         # Confidence: noisy-OR over collector base confidences
         confs = [_BASE_CONFIDENCE.get(s.get("type", ""), 0.5) for s in sources]
         conf = _combine_confidence(confs)
@@ -135,10 +138,15 @@ async def compute_asset_score(
         sb = s_base(sev, conf, rec)
 
         # Likelihood
-        is_kev = k_id = f["known_ransomware_campaign_use"] is not None
+        is_kev = f["known_ransomware_campaign_use"] is not None
         epss = float(f["epss_score"]) if f["epss_score"] else 0.0
-        lhood = likelihood(is_kev=bool(f["known_ransomware_campaign_use"] is not None or f["cve_id"] in _kev_ids(session)),
-                           epss=epss, sector_bonus=0.0)
+        lhood = likelihood(
+            is_kev=bool(
+                f["known_ransomware_campaign_use"] is not None or f["cve_id"] in _kev_ids(session)
+            ),
+            epss=epss,
+            sector_bonus=0.0,
+        )
         ee = e_exposure(reach_value, lhood)
         ii = i_impact(crit)
         sc = s_ctx(sb, ee, ii)
@@ -147,27 +155,43 @@ async def compute_asset_score(
         kev_ransomware = str(f["known_ransomware_campaign_use"] or "").lower() == "known"
         internet = (asset["reachability"] or "") == "internet_facing"
         # shortcut: confirmed match check always True here (finding already created from confirmed match)
-        sc_floored = apply_floor(sc, is_kev=is_kev, kev_ransomware=kev_ransomware,
-                                  internet_facing=internet, confirmed=True)
+        sc_floored = apply_floor(
+            sc,
+            is_kev=is_kev,
+            kev_ransomware=kev_ransomware,
+            internet_facing=internet,
+            confirmed=True,
+        )
         floor_applied = None
         if sc_floored > sc:
-            floor_applied = "kev_ransomware_internet" if kev_ransomware and internet else "kev_confirmed"
+            floor_applied = (
+                "kev_ransomware_internet" if kev_ransomware and internet else "kev_confirmed"
+            )
 
         why = _build_why(
-            cve_id=f["cve_id"] or "", severity=sev, confidence=conf, recency=rec,
-            reachability=reach_value, lhood=lhood, criticality=crit,
-            is_kev=is_kev, epss=epss, floor_applied=floor_applied,
-            rule_version=rule_version, sources=list(sources),
+            cve_id=f["cve_id"] or "",
+            severity=sev,
+            confidence=conf,
+            recency=rec,
+            reachability=reach_value,
+            lhood=lhood,
+            criticality=crit,
+            is_kev=is_kev,
+            epss=epss,
+            floor_applied=floor_applied,
+            rule_version=rule_version,
+            sources=list(sources),
         )
         scored.append((sc_floored, why))
 
     raw_scores = [s for s, _ in scored]
     score = r_asset(raw_scores)
-    level = level_from_score(score)
 
     # Load previous score for hysteresis + alert
     prev = await session.execute(
-        text("SELECT score, level FROM scores WHERE entity_id = :aid::uuid ORDER BY computed_at DESC LIMIT 1"),
+        text(
+            "SELECT score, level FROM scores WHERE entity_id = :aid::uuid ORDER BY computed_at DESC LIMIT 1"
+        ),
         {"aid": asset_id},
     )
     prev_row = prev.mappings().one_or_none()
@@ -187,8 +211,14 @@ async def compute_asset_score(
     if effective_level != prev_level:
         why_summary = {"findings": [w for _, w in scored[:5]], "rule_version": rule_version}
         await fire_alert(
-            session, tenant_id, "asset", asset_id, prev_level, effective_level,
-            why_summary, score,
+            session,
+            tenant_id,
+            "asset",
+            asset_id,
+            prev_level,
+            effective_level,
+            why_summary,
+            score,
         )
 
     await session.commit()
@@ -222,6 +252,5 @@ async def recalculate_all_assets(session: AsyncSession, tenant_id: str) -> dict:
 
     tenant_score = r_tenant(domain_scores)
     tenant_level = level_from_score(tenant_score)
-    effective = tenant_effective_level([domain_scores.get("infrastructure", 0.0) and "low"])
 
     return {"tenant_id": tenant_id, "score": tenant_score, "level": tenant_level}

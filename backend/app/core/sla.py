@@ -2,16 +2,17 @@
 
 Hours per level are taken from tenant's sla_config (DB) or the default below.
 """
+
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 SLA_DEFAULT_HOURS: dict[str, int] = {
     "critical": 4,
     "high": 24,
-    "medium": 120,   # 5 days
-    "low": 360,      # 15 days
+    "medium": 120,  # 5 days
+    "low": 360,  # 15 days
 }
 
 SlaState = Literal["ok", "expiring_soon", "breach"]
@@ -24,8 +25,9 @@ def deadline(created_at: datetime, level: str, sla_config: dict | None = None) -
     return created_at + timedelta(hours=hours)
 
 
-def sla_state(deadline_at: datetime | None, closed_at: datetime | None,
-              now: datetime | None = None) -> SlaState:
+def sla_state(
+    deadline_at: datetime | None, closed_at: datetime | None, now: datetime | None = None
+) -> SlaState:
     """Return current SLA state.
 
     - closed/resolved → always 'ok'
@@ -38,7 +40,7 @@ def sla_state(deadline_at: datetime | None, closed_at: datetime | None,
     if deadline_at is None:
         return "ok"
 
-    _now = now or datetime.now(tz=timezone.utc)
+    _now = now or datetime.now(tz=UTC)
     if _now > deadline_at:
         return "breach"
     remaining = deadline_at - _now
@@ -51,5 +53,5 @@ def hours_remaining(deadline_at: datetime | None, now: datetime | None = None) -
     """Positive = time left; negative = hours past deadline; None = no deadline."""
     if deadline_at is None:
         return None
-    _now = now or datetime.now(tz=timezone.utc)
+    _now = now or datetime.now(tz=UTC)
     return (deadline_at - _now).total_seconds() / 3600

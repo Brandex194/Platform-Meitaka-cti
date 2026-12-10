@@ -1,6 +1,7 @@
 """NVD CVE collector — incremental sync, rate-limited per spec (5 req/30s without key)."""
+
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import redis
@@ -13,18 +14,19 @@ _PAGE = 2000
 
 class NvdCollector(BaseCollector):
     name = "nvd"
-    required_keys = []          # key is optional — raises rate limit
+    required_keys = []  # key is optional — raises rate limit
     schedule = "0 */4 * * *"
 
     async def collect(self, keys: dict) -> None:
         from app.core.config import settings
+
         r = redis.from_url(str(settings.redis_url))
         api_key = keys.get("NVD_API_KEY")
         headers = {"apiKey": api_key} if api_key else {}
 
         # Incremental: last 7 days (shortcut: full history on first run would take hours)
-        since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%S.000")
-        until = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000")
+        since = (datetime.now(UTC) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%S.000")
+        until = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.000")
 
         params = {
             "pubStartDate": since,

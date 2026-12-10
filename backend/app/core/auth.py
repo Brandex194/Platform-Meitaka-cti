@@ -1,4 +1,5 @@
 """JWT validation against Keycloak JWKS. Tenant is extracted only from the signed token."""
+
 import asyncio
 import time
 from dataclasses import dataclass, field
@@ -42,7 +43,7 @@ class CurrentUser:
     sub: str
     email: str
     roles: list[str]
-    tenant_id: str | None   # None for Super Admin
+    tenant_id: str | None  # None for Super Admin
     is_super_admin: bool = field(init=False)
     # Set by impersonation middleware
     effective_tenant_id: str | None = None
@@ -71,8 +72,8 @@ async def get_current_user(
             audience=settings.keycloak_client_id,
             options={"verify_exp": True},
         )
-    except JWTError:
-        raise _401
+    except JWTError as exc:
+        raise _401 from exc
 
     sub = payload.get("sub", "")
     email = payload.get("email", "")

@@ -9,9 +9,9 @@ Reads from enriched-entities stream.  For each enriched CVE:
 
 Finding dedup: (asset_id, source_entity_id) UNIQUE avoids double-write on replay.
 """
+
 import json
 import logging
-from datetime import datetime, timezone
 
 import redis
 from sqlalchemy import text
@@ -19,7 +19,7 @@ from sqlalchemy import text
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal
 from app.pipeline.dedup import make_event_id, mark_processed
-from app.pipeline.match_cpe import CpeMatchConfig, match_version, cpe_product_matches
+from app.pipeline.match_cpe import CpeMatchConfig, cpe_product_matches, match_version
 
 log = logging.getLogger(__name__)
 
@@ -92,8 +92,16 @@ async def _find_matching_assets(session, cve_data: dict) -> list[dict]:
     return deduped
 
 
-async def _create_finding(session, tenant_id, asset_id, cve_id, cve_source_url,
-                           kev: dict | None, epss: float | None, confidence: str) -> str | None:
+async def _create_finding(
+    session,
+    tenant_id,
+    asset_id,
+    cve_id,
+    cve_source_url,
+    kev: dict | None,
+    epss: float | None,
+    confidence: str,
+) -> str | None:
     """Insert a finding if it doesn't exist. Returns finding id or None if duplicate."""
     sources = [{"type": "cve", "id": cve_id, "url": cve_source_url}]
     if kev:
@@ -129,8 +137,9 @@ async def _create_finding(session, tenant_id, asset_id, cve_id, cve_source_url,
     return str(row[0]) if row else None
 
 
-async def _create_graph_nodes(session, tenant_id, asset_id, cve_id, finding_id,
-                               source_url: str) -> None:
+async def _create_graph_nodes(
+    session, tenant_id, asset_id, cve_id, finding_id, source_url: str
+) -> None:
     # Asset node
     await session.execute(
         text("""
@@ -142,6 +151,7 @@ async def _create_graph_nodes(session, tenant_id, asset_id, cve_id, finding_id,
     )
     # CVE node (uses a fixed UUID derived from cve_id for cross-tenant reference)
     import uuid
+
     cve_node_id = str(uuid.uuid5(uuid.UUID("00abedb4-aa42-466c-9c01-fed23315a9b7"), cve_id))
     await session.execute(
         text("""
@@ -169,7 +179,6 @@ async def process_enriched_entity(msg_id: str, fields: dict) -> None:
     if not cve_id:
         return
 
-    cve_data = json.loads(fields.get("configurations", "[]"))
     source_url = fields.get("source_url", "")
 
     event_id = make_event_id("enrich", "cve", cve_id)
@@ -189,20 +198,28 @@ async def process_enriched_entity(msg_id: str, fields: dict) -> None:
 
         for match in matches:
             finding_id = await _create_finding(
-                session, match["tenant_id"], match["asset_id"],
-                cve_id, source_url, kev, epss, match["match_confidence"]
+                session,
+                match["tenant_id"],
+                match["asset_id"],
+                cve_id,
+                source_url,
+                kev,
+                epss,
+                match["match_confidence"],
             )
             if finding_id:
                 await _create_graph_nodes(
-                    session, match["tenant_id"], match["asset_id"],
-                    cve_id, finding_id, source_url
+                    session, match["tenant_id"], match["asset_id"], cve_id, finding_id, source_url
                 )
-                r.xadd(CORR_STREAM, {
-                    "tenant_id": str(match["tenant_id"]),
-                    "asset_id": str(match["asset_id"]),
-                    "finding_id": finding_id,
-                    "cve_id": cve_id,
-                })
+                r.xadd(
+                    CORR_STREAM,
+                    {
+                        "tenant_id": str(match["tenant_id"]),
+                        "asset_id": str(match["asset_id"]),
+                        "finding_id": finding_id,
+                        "cve_id": cve_id,
+                    },
+                )
 
         await session.commit()
 
@@ -211,7 +228,7 @@ async def consume_enriched_batch(count: int = 100) -> int:
     r = _r()
     messages = r.xread({ENRICH_STREAM: "0-0"}, count=count, block=0)
     processed = 0
-    for _stream, entries in (messages or []):
+    for _stream, entries in messages or []:
         for msg_id, fields in entries:
             try:
                 await process_enriched_entity(msg_id, fields)

@@ -9,11 +9,12 @@ Every call to update_rule():
 The score_rules table lives in the GLOBAL schema (no RLS) so the
 Super Admin can manage it without a tenant context.
 """
+
 from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import redis
@@ -41,7 +42,9 @@ DEFAULT_PARAMS: dict[str, Any] = {
 
 async def get_active_rule(session: AsyncSession) -> dict:
     row = await session.execute(
-        text("SELECT id, version, params FROM score_rules WHERE is_active = true ORDER BY version DESC LIMIT 1")
+        text(
+            "SELECT id, version, params FROM score_rules WHERE is_active = true ORDER BY version DESC LIMIT 1"
+        )
     )
     r = row.mappings().one_or_none()
     if r is None:
@@ -56,12 +59,10 @@ async def update_rule(
     reason: str,
 ) -> dict:
     """Create a new version and trigger recalculation."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # Deactivate current
-    await session.execute(
-        text("UPDATE score_rules SET is_active = false WHERE is_active = true")
-    )
+    await session.execute(text("UPDATE score_rules SET is_active = false WHERE is_active = true"))
 
     # Get next version number
     row = await session.execute(text("SELECT coalesce(max(version), 0) + 1 AS v FROM score_rules"))

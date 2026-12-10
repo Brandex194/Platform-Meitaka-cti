@@ -1,9 +1,9 @@
 """Tenant management — Super Admin only."""
+
 import uuid
-from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, text
+from sqlalchemy import text
 
 from app.core.rbac import require_roles
 from app.db.session import AsyncSession, get_session
@@ -30,10 +30,7 @@ async def create_tenant(
     session: AsyncSession = Depends(get_session),
 ):
     result = await session.execute(
-        text(
-            "INSERT INTO tenants (name, slug) VALUES (:name, :slug) "
-            "RETURNING *"
-        ),
+        text("INSERT INTO tenants (name, slug) VALUES (:name, :slug) RETURNING *"),
         {"name": body.name, "slug": body.slug},
     )
     await session.commit()
@@ -46,9 +43,7 @@ async def get_tenant(
     _user=Depends(_super_admin),
     session: AsyncSession = Depends(get_session),
 ):
-    row = await session.execute(
-        text("SELECT * FROM tenants WHERE id = :id"), {"id": tenant_id}
-    )
+    row = await session.execute(text("SELECT * FROM tenants WHERE id = :id"), {"id": tenant_id})
     obj = row.mappings().one_or_none()
     if obj is None:
         raise HTTPException(status_code=404, detail="Tenant not found")

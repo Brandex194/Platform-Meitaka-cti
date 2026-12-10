@@ -1,4 +1,5 @@
 """AES-GCM encryption for collector API keys stored in DB."""
+
 import base64
 import os
 

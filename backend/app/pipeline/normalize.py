@@ -7,6 +7,7 @@ Rules (from spec):
 - URL: lowercase scheme+host, strip trailing slash, strip default port
 - domain: strip trailing dot, lowercase
 """
+
 import re
 import urllib.parse
 

@@ -4,13 +4,13 @@ POST /exposure/analyze   — analyst or tenant_admin; starts background analysis
 GET  /exposure/jobs/{id} — poll job status (all authenticated users)
 GET  /exposure/last      — viewer-safe: last completed result for the tenant
 """
+
 from __future__ import annotations
 
 import json
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-
 from sqlalchemy import text
 
 from app.core.rbac import get_tenant_session, require_roles, require_tenant_roles
@@ -21,6 +21,7 @@ router = APIRouter(tags=["exposure"])
 
 def _redis():
     from app.workers.celery_app import celery
+
     return celery.backend.client
 
 
@@ -34,7 +35,9 @@ async def start_exposure_analysis(
     super_admin may pass ?tenant_id=<uuid> to analyze a specific tenant.
     """
     _, user = deps
-    tenant_id = tenant_id_param if (user.is_super_admin and tenant_id_param) else user.effective_tenant_id
+    tenant_id = (
+        tenant_id_param if (user.is_super_admin and tenant_id_param) else user.effective_tenant_id
+    )
     if not tenant_id:
         raise HTTPException(status_code=400, detail="No tenant in context — pass ?tenant_id=<uuid>")
 
@@ -47,6 +50,7 @@ async def start_exposure_analysis(
     )
 
     from app.workers.tasks import analyze_exposure
+
     analyze_exposure.delay(job_id, tenant_id)
 
     return {"job_id": job_id, "status": "queued"}
@@ -82,7 +86,9 @@ async def get_last_result(
     super_admin may pass ?tenant_id=<uuid> to view a specific tenant.
     """
     _, user = deps
-    tenant_id = tenant_id_param if (user.is_super_admin and tenant_id_param) else user.effective_tenant_id
+    tenant_id = (
+        tenant_id_param if (user.is_super_admin and tenant_id_param) else user.effective_tenant_id
+    )
     if not tenant_id:
         raise HTTPException(status_code=400, detail="No tenant in context — pass ?tenant_id=<uuid>")
 

@@ -3,6 +3,7 @@
 Security: API key never logged or returned; SSL verify configurable per instance.
 Tests:    unit tests use fixture responses; live tests run with -m live.
 """
+
 from __future__ import annotations
 
 import logging
@@ -92,12 +93,14 @@ def build_misp_event(case_title: str, findings: list[dict], tenant_id: str) -> d
             ioc_type = src.get("type", "other")
             misp_type = _ioc_type_to_misp(ioc_type)
             if ioc_id:
-                attributes.append({
-                    "type": misp_type,
-                    "value": ioc_id,
-                    "comment": f"source:{ioc_type} tenant:{tenant_id}",
-                    "to_ids": True,
-                })
+                attributes.append(
+                    {
+                        "type": misp_type,
+                        "value": ioc_id,
+                        "comment": f"source:{ioc_type} tenant:{tenant_id}",
+                        "to_ids": True,
+                    }
+                )
     return {
         "info": case_title,
         "distribution": 0,

@@ -1,4 +1,5 @@
 """Celery tasks — one per collector + pipeline consumer."""
+
 import asyncio
 import logging
 
@@ -13,9 +14,10 @@ def _run(coro):
 
 def _load_keys(collector_name: str) -> dict:
     """Fetch decrypted keys for a collector from DB."""
+    from sqlalchemy import text
+
     from app.core.crypto import decrypt
     from app.db.session import AsyncSessionLocal
-    from sqlalchemy import text
 
     async def _fetch():
         async with AsyncSessionLocal() as s:
@@ -24,6 +26,7 @@ def _load_keys(collector_name: str) -> dict:
                 {"n": collector_name},
             )
             return {r.key_name: decrypt(r.encrypted_value) for r in rows}
+
     try:
         return _run(_fetch())
     except Exception:
@@ -32,18 +35,19 @@ def _load_keys(collector_name: str) -> dict:
 
 @celery.task(name="collectors.run", bind=True, max_retries=3)
 def run_collector(self, collector_name: str) -> str:
-    from app.collectors import base
+    import app.collectors.attack  # noqa: F401
+    import app.collectors.epss  # noqa: F401
+    import app.collectors.hibp  # noqa: F401
+
     # import all collectors to populate registry
     import app.collectors.kev  # noqa: F401
+    import app.collectors.lookalike  # noqa: F401
     import app.collectors.nvd  # noqa: F401
-    import app.collectors.epss  # noqa: F401
-    import app.collectors.attack  # noqa: F401
-    import app.collectors.urlhaus  # noqa: F401
-    import app.collectors.threatfox  # noqa: F401
     import app.collectors.phishunt  # noqa: F401
     import app.collectors.ransomware_live  # noqa: F401
-    import app.collectors.lookalike  # noqa: F401
-    import app.collectors.hibp  # noqa: F401
+    import app.collectors.threatfox  # noqa: F401
+    import app.collectors.urlhaus  # noqa: F401
+    from app.collectors import base
 
     collector = base.get(collector_name)
     if collector is None:
@@ -59,18 +63,20 @@ def run_collector(self, collector_name: str) -> str:
         return "ok"
     except Exception as exc:
         log.exception("Collector %s failed", collector_name)
-        raise self.retry(exc=exc, countdown=60)
+        raise self.retry(exc=exc, countdown=60) from exc
 
 
 @celery.task(name="pipeline.consume")
 def consume_pipeline() -> int:
     from app.pipeline.consumer import consume_batch
+
     return _run(consume_batch(count=500))
 
 
 @celery.task(name="pipeline.enrich")
 def consume_enrichment() -> int:
     from app.pipeline.enrich import consume_enriched_batch
+
     return _run(consume_enriched_batch(count=200))
 
 
@@ -125,4 +131,4 @@ def recalculate_tenant_scores(self, tenant_id: str) -> dict:
         return _run(_run_async())
     except Exception as exc:
         log.exception("Score recalculation failed for tenant %s", tenant_id)
-        raise self.retry(exc=exc, countdown=30)
+        raise self.retry(exc=exc, countdown=30) from exc

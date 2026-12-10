@@ -3,9 +3,10 @@
 Dead-letter: message is moved to raw-observations-dead after MAX_RETRIES failures.
 Failure count tracked in a Redis hash.
 """
+
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import redis
 from sqlalchemy import text
@@ -25,7 +26,9 @@ def _redis() -> redis.Redis:
     return redis.from_url(str(settings.redis_url), decode_responses=True)
 
 
-async def _write_vulnerability(session, data: dict, source_url: str, retrieved_at: datetime) -> None:
+async def _write_vulnerability(
+    session, data: dict, source_url: str, retrieved_at: datetime
+) -> None:
     cve = data.get("id") or data.get("cveId", "")
     if not cve:
         return
@@ -134,7 +137,9 @@ async def _write_phishing_url(session, data: dict, source_url: str, retrieved_at
     )
 
 
-async def _write_ransomware_post(session, data: dict, source_url: str, retrieved_at: datetime) -> None:
+async def _write_ransomware_post(
+    session, data: dict, source_url: str, retrieved_at: datetime
+) -> None:
     await session.execute(
         text("""
             INSERT INTO ransomware_posts
@@ -152,7 +157,9 @@ async def _write_ransomware_post(session, data: dict, source_url: str, retrieved
     )
 
 
-async def _write_attack_technique(session, data: dict, source_url: str, retrieved_at: datetime) -> None:
+async def _write_attack_technique(
+    session, data: dict, source_url: str, retrieved_at: datetime
+) -> None:
     tid = data.get("external_references", [{}])[0].get("external_id", "")
     if not tid or not tid.startswith("T"):
         return
@@ -168,8 +175,12 @@ async def _write_attack_technique(session, data: dict, source_url: str, retrieve
               tactics = EXCLUDED.tactics, retrieved_at = EXCLUDED.retrieved_at
         """),
         {
-            "tid": tid, "name": name, "desc": desc,
-            "tactics": json.dumps(tactics), "src": source_url, "ret": retrieved_at,
+            "tid": tid,
+            "name": name,
+            "desc": desc,
+            "tactics": json.dumps(tactics),
+            "src": source_url,
+            "ret": retrieved_at,
         },
     )
 
@@ -190,10 +201,12 @@ async def process_message(msg_id: str, fields: dict) -> None:
     obs_type = fields.get("type", "")
     source = fields.get("source", "")
     source_url = fields.get("source_url", "")
-    retrieved_at = datetime.fromisoformat(fields.get("retrieved_at", datetime.now(timezone.utc).isoformat()))
+    retrieved_at = datetime.fromisoformat(fields.get("retrieved_at", datetime.now(UTC).isoformat()))
     data = json.loads(fields.get("data", "{}"))
 
-    value_key = str(data.get("id") or data.get("ioc") or data.get("url") or data.get("cveID") or msg_id)
+    value_key = str(
+        data.get("id") or data.get("ioc") or data.get("url") or data.get("cveID") or msg_id
+    )
     event_id = make_event_id(source, obs_type, value_key)
 
     async with AsyncSessionLocal() as session:
@@ -212,7 +225,7 @@ async def consume_batch(count: int = 100) -> int:
     r = _redis()
     messages = r.xread({STREAM: "0-0"}, count=count, block=0)
     processed = 0
-    for _stream, entries in (messages or []):
+    for _stream, entries in messages or []:
         for msg_id, fields in entries:
             fail_key = f"{_FAIL_KEY}:{msg_id}"
             failures = int(r.hget(fail_key, "count") or 0)
@@ -226,5 +239,7 @@ async def consume_batch(count: int = 100) -> int:
                 processed += 1
             except Exception as exc:
                 r.hset(fail_key, "count", failures + 1)
-                log.warning("Failed to process %s (%d/%d): %s", msg_id, failures + 1, MAX_RETRIES, exc)
+                log.warning(
+                    "Failed to process %s (%d/%d): %s", msg_id, failures + 1, MAX_RETRIES, exc
+                )
     return processed

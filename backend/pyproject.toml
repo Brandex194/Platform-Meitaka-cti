@@ -41,7 +41,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "S", "B"]
-ignore = ["S101", "B008"]  # assert ok in tests; B008: Depends() in defaults is FastAPI idiom
+ignore = ["S101", "B008", "E501", "S608"]  # assert ok in tests; B008: FastAPI idiom; E501: long SQL strings; S608: dynamic SET from Pydantic fields
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]

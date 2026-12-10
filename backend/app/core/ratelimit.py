@@ -3,15 +3,16 @@
 Token bucket: capacity = BURST, refill rate = RATE tokens/second.
 Uses a Lua script for atomic check-and-decrement.
 """
+
 import time
 
 import redis.asyncio as aioredis
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import HTTPException, Request, status
 
 from app.core.config import settings
 
-RATE = 60        # tokens refilled per minute
-BURST = 20       # max burst (bucket capacity)
+RATE = 60  # tokens refilled per minute
+BURST = 20  # max burst (bucket capacity)
 API_USER_RATE = 20
 API_USER_BURST = 5
 
@@ -52,8 +53,9 @@ def _redis() -> aioredis.Redis:
 
 async def check_rate_limit(request: Request) -> None:
     """FastAPI dependency — raises 429 if tenant bucket is exhausted."""
-    from app.core.auth import get_current_user
     from fastapi.security import HTTPBearer
+
+    from app.core.auth import get_current_user
 
     # Only apply after auth; skip health check
     if request.url.path.startswith("/api/v1/health"):

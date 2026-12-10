@@ -1,15 +1,14 @@
 """Collector base class + in-process registry."""
+
 from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 import redis
-
-from app.core.config import settings
 
 STREAM = "raw-observations"
 DEAD_STREAM = "raw-observations-dead"
@@ -38,14 +37,16 @@ class BaseCollector(ABC):
     async def collect(self, keys: dict[str, str]) -> None:
         """Fetch data and publish observations to raw-observations stream."""
 
-    def _publish(self, r: redis.Redis, obs_type: str, source_url: str, data: dict[str, Any]) -> None:
+    def _publish(
+        self, r: redis.Redis, obs_type: str, source_url: str, data: dict[str, Any]
+    ) -> None:
         r.xadd(
             STREAM,
             {
                 "source": self.name,
                 "type": obs_type,
                 "source_url": source_url,
-                "retrieved_at": datetime.now(timezone.utc).isoformat(),
+                "retrieved_at": datetime.now(UTC).isoformat(),
                 "data": json.dumps(data),
             },
         )

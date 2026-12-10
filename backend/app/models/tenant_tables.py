@@ -1,4 +1,5 @@
 """Per-tenant tables — all protected by PostgreSQL row-level security."""
+
 import uuid
 from datetime import datetime
 
@@ -12,7 +13,9 @@ from app.models.base import Base
 class Asset(Base):
     __tablename__ = "assets"
     __table_args__ = (
-        CheckConstraint("reachability IN ('internet','dmz','internal')", name="ck_assets_reachability"),
+        CheckConstraint(
+            "reachability IN ('internet','dmz','internal')", name="ck_assets_reachability"
+        ),
         CheckConstraint("criticality BETWEEN 1 AND 5", name="ck_assets_criticality"),
     )
 
@@ -35,7 +38,9 @@ class AssetSoftware(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
-    asset_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("assets.id"), nullable=False)
+    asset_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("assets.id"), nullable=False
+    )
     cpe: Mapped[str | None] = mapped_column(Text)
     version: Mapped[str | None] = mapped_column(String(100))
     software_name: Mapped[str | None] = mapped_column(String(255))
@@ -48,7 +53,9 @@ class Finding(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
-    asset_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("assets.id"), nullable=False)
+    asset_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("assets.id"), nullable=False
+    )
     finding_type: Mapped[str | None] = mapped_column(String(50))
     source_entity_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     source_entity_type: Mapped[str | None] = mapped_column(String(50))
@@ -141,8 +148,12 @@ class GraphNode(Base):
     entity_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     properties: Mapped[dict | None] = mapped_column(JSONB)
 
-    out_edges: Mapped[list["GraphEdge"]] = relationship(back_populates="source_node", foreign_keys="GraphEdge.source_id")
-    in_edges: Mapped[list["GraphEdge"]] = relationship(back_populates="target_node", foreign_keys="GraphEdge.target_id")
+    out_edges: Mapped[list["GraphEdge"]] = relationship(
+        back_populates="source_node", foreign_keys="GraphEdge.source_id"
+    )
+    in_edges: Mapped[list["GraphEdge"]] = relationship(
+        back_populates="target_node", foreign_keys="GraphEdge.target_id"
+    )
 
 
 class GraphEdge(Base):
@@ -150,13 +161,21 @@ class GraphEdge(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
-    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("graph_nodes.id"), nullable=False)
-    target_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("graph_nodes.id"), nullable=False)
+    source_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("graph_nodes.id"), nullable=False
+    )
+    target_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("graph_nodes.id"), nullable=False
+    )
     edge_type: Mapped[str | None] = mapped_column(String(30))
     source_ref: Mapped[str | None] = mapped_column(Text)
 
-    source_node: Mapped["GraphNode"] = relationship(back_populates="out_edges", foreign_keys=[source_id])
-    target_node: Mapped["GraphNode"] = relationship(back_populates="in_edges", foreign_keys=[target_id])
+    source_node: Mapped["GraphNode"] = relationship(
+        back_populates="out_edges", foreign_keys=[source_id]
+    )
+    target_node: Mapped["GraphNode"] = relationship(
+        back_populates="in_edges", foreign_keys=[target_id]
+    )
 
 
 class Integration(Base):
@@ -176,7 +195,9 @@ class IntegrationSecret(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
-    integration_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("integrations.id"), nullable=False)
+    integration_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("integrations.id"), nullable=False
+    )
     key_name: Mapped[str | None] = mapped_column(String(100))
     encrypted_value: Mapped[bytes | None] = mapped_column()
     key_last4: Mapped[str | None] = mapped_column(String(4))

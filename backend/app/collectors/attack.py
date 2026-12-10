@@ -1,4 +1,5 @@
 """MITRE ATT&CK collector — CC BY 4.0, Enterprise matrix via TAXII 2.1."""
+
 import httpx
 import redis
 
@@ -14,6 +15,7 @@ class AttackCollector(BaseCollector):
 
     async def collect(self, keys: dict) -> None:
         from app.core.config import settings
+
         r = redis.from_url(str(settings.redis_url))
 
         async with httpx.AsyncClient(timeout=120, follow_redirects=True) as client:

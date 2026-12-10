@@ -7,6 +7,7 @@ Implements the core permutation types (no external dnstwist dependency):
 
 shortcut: CT log monitoring not implemented, requires streaming API, add in future.
 """
+
 import asyncio
 import socket
 
@@ -69,6 +70,7 @@ class LookalikeDomainCollector(BaseCollector):
 
     async def collect(self, keys: dict) -> None:
         from app.core.config import settings
+
         r = redis.from_url(str(settings.redis_url))
 
         brand_domains = [d.strip() for d in keys.get("BRAND_DOMAINS", "").split(",") if d.strip()]
@@ -78,12 +80,17 @@ class LookalikeDomainCollector(BaseCollector):
             perms = _permutations(original)
             for perm in perms:
                 dns_ok = await asyncio.get_event_loop().run_in_executor(None, _dns_resolves, perm)
-                self._publish(r, "lookalike_domain", source_url, {
-                    "original_domain": original,
-                    "lookalike_domain": perm,
-                    "dns_verified": dns_ok,
-                    "permutation_type": "auto",
-                })
+                self._publish(
+                    r,
+                    "lookalike_domain",
+                    source_url,
+                    {
+                        "original_domain": original,
+                        "lookalike_domain": perm,
+                        "dns_verified": dns_ok,
+                        "permutation_type": "auto",
+                    },
+                )
 
 
 register(LookalikeDomainCollector())

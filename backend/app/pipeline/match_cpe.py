@@ -10,11 +10,11 @@ Result: "confirmed" | "possible" | "no_match"
   - "confirmed" when the version falls within the bounds
   - "no_match" otherwise
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import total_ordering
-from typing import NamedTuple
 
 
 @total_ordering
@@ -28,6 +28,7 @@ class _Version:
     @staticmethod
     def _parse(raw: str) -> tuple[int | str, ...]:
         import re
+
         parts = re.split(r"[.\-]", raw)
         result = []
         for p in parts:
@@ -37,7 +38,7 @@ class _Version:
                 result.append(p.lower())
         return tuple(result)
 
-    def _pad(self, other: "_Version") -> tuple:
+    def _pad(self, other: _Version) -> tuple:
         a, b = self._parts, other._parts
         length = max(len(a), len(b))
         # pad with 0 to equal length
@@ -51,9 +52,9 @@ class _Version:
         a, b = self._pad(other)
         return a == b
 
-    def __lt__(self, other: "_Version") -> bool:
+    def __lt__(self, other: _Version) -> bool:
         a, b = self._pad(other)
-        for x, y in zip(a, b):
+        for x, y in zip(a, b, strict=False):
             if type(x) is type(y):
                 if x != y:
                     return x < y  # type: ignore[operator]
@@ -97,6 +98,7 @@ def cpe_product_matches(asset_cpe: str, vuln_cpe: str) -> bool:
 
     Comparison is on cpe:2.3:a:<vendor>:<product> (first 4 components).
     """
+
     def _parts(c: str) -> list[str]:
         return c.lower().split(":")[:5]  # cpe:2.3:type:vendor:product
 

@@ -1,4 +1,5 @@
 """ransomware.live collector — public API, non-commercial use."""
+
 import httpx
 import redis
 
@@ -14,6 +15,7 @@ class RansomwareLiveCollector(BaseCollector):
 
     async def collect(self, keys: dict) -> None:
         from app.core.config import settings
+
         r = redis.from_url(str(settings.redis_url))
 
         async with httpx.AsyncClient(timeout=30) as client:

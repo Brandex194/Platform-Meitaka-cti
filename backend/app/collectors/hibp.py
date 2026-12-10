@@ -3,6 +3,7 @@
 In fixture mode this collector does nothing at collect() time; the pipeline
 consumer handles pre-loaded HIBP fixture data injected via seed/.
 """
+
 from app.collectors.base import BaseCollector, register
 
 

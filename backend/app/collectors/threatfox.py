@@ -1,4 +1,5 @@
 """ThreatFox (abuse.ch) IOC collector — non-commercial fair use."""
+
 import httpx
 import redis
 
@@ -14,6 +15,7 @@ class ThreatfoxCollector(BaseCollector):
 
     async def collect(self, keys: dict) -> None:
         from app.core.config import settings
+
         r = redis.from_url(str(settings.redis_url))
 
         payload = {"query": "get_iocs", "days": 1}

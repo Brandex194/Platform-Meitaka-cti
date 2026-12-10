@@ -1,10 +1,10 @@
 """Cases API — CRUD, SLA, graph, report, integrations."""
+
 from __future__ import annotations
 
-import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -26,6 +26,7 @@ router = APIRouter(tags=["cases"])
 # ---------------------------------------------------------------------------
 # CRUD
 # ---------------------------------------------------------------------------
+
 
 @router.get("/cases")
 async def list_cases(
@@ -67,7 +68,7 @@ async def create_case(
     )
     sla_cfg = (row.mappings().one_or_none() or {}).get("sla_config") or {}
 
-    dl = deadline(datetime.now(tz=timezone.utc), level or "medium", sla_cfg) if level else None
+    dl = deadline(datetime.now(tz=UTC), level or "medium", sla_cfg) if level else None
 
     result = await session.execute(
         text("""
@@ -129,15 +130,19 @@ async def update_case(
 # Case findings link
 # ---------------------------------------------------------------------------
 
+
 @router.post("/cases/{case_id}/findings/{finding_id}", status_code=204)
 async def add_finding(
-    case_id: str, finding_id: str,
+    case_id: str,
+    finding_id: str,
     deps=Depends(get_tenant_session),
     _roles=Depends(require_tenant_roles("analyst", "tenant_admin", "super_admin")),
 ):
     session, _ = deps
     await session.execute(
-        text("INSERT INTO case_findings (case_id, finding_id) VALUES (:cid::uuid, :fid::uuid) ON CONFLICT DO NOTHING"),
+        text(
+            "INSERT INTO case_findings (case_id, finding_id) VALUES (:cid::uuid, :fid::uuid) ON CONFLICT DO NOTHING"
+        ),
         {"cid": case_id, "fid": finding_id},
     )
     await session.commit()
@@ -145,7 +150,8 @@ async def add_finding(
 
 @router.delete("/cases/{case_id}/findings/{finding_id}", status_code=204)
 async def remove_finding(
-    case_id: str, finding_id: str,
+    case_id: str,
+    finding_id: str,
     deps=Depends(get_tenant_session),
     _roles=Depends(require_tenant_roles("analyst", "tenant_admin", "super_admin")),
 ):
@@ -161,9 +167,11 @@ async def remove_finding(
 # Notes
 # ---------------------------------------------------------------------------
 
+
 @router.post("/cases/{case_id}/notes", status_code=201)
 async def add_note(
-    case_id: str, body: dict,
+    case_id: str,
+    body: dict,
     deps=Depends(get_tenant_session),
     _roles=Depends(require_tenant_roles("analyst", "tenant_admin", "super_admin")),
 ):
@@ -172,7 +180,9 @@ async def add_note(
     if not text_body:
         raise HTTPException(status_code=422, detail="body required")
     result = await session.execute(
-        text("INSERT INTO case_notes (case_id, author_id, body) VALUES (:cid::uuid, :aid, :body) RETURNING *"),
+        text(
+            "INSERT INTO case_notes (case_id, author_id, body) VALUES (:cid::uuid, :aid, :body) RETURNING *"
+        ),
         {"cid": case_id, "aid": user.sub, "body": text_body},
     )
     await session.commit()
@@ -182,6 +192,7 @@ async def add_note(
 # ---------------------------------------------------------------------------
 # Attack graph (Cytoscape.js format)
 # ---------------------------------------------------------------------------
+
 
 @router.get("/cases/{case_id}/graph")
 async def case_graph(case_id: str, deps=Depends(get_tenant_session)):
@@ -232,17 +243,19 @@ async def case_graph(case_id: str, deps=Depends(get_tenant_session)):
             _add_node(ioc_node, ioc_id, ioc_type)
 
             edge_id = f"e-{f['id']}-{ioc_node}"
-            edges.append({
-                "data": {
-                    "id": edge_id,
-                    "source": ioc_node,
-                    "target": asset_node,
-                    "label": "affects",
-                    "source_ref": f"{ioc_type}:{ioc_id}",
-                    "source_url": source_url,
-                    "finding_level": f["level"],
-                },
-            })
+            edges.append(
+                {
+                    "data": {
+                        "id": edge_id,
+                        "source": ioc_node,
+                        "target": asset_node,
+                        "label": "affects",
+                        "source_ref": f"{ioc_type}:{ioc_id}",
+                        "source_url": source_url,
+                        "finding_level": f["level"],
+                    },
+                }
+            )
 
     return {"nodes": nodes, "edges": edges}
 
@@ -250,6 +263,7 @@ async def case_graph(case_id: str, deps=Depends(get_tenant_session)):
 # ---------------------------------------------------------------------------
 # Report (HTML + PDF)
 # ---------------------------------------------------------------------------
+
 
 @router.get("/cases/{case_id}/report")
 async def case_report(
@@ -289,7 +303,7 @@ async def case_report(
     notes = [dict(r) for r in notes_rows.mappings()]
 
     case_dict = dict(case)
-    _now = datetime.now(tz=timezone.utc)
+    _now = datetime.now(tz=UTC)
     sla = sla_state(case_dict.get("deadline_at"), case_dict.get("closed_at"), now=_now)
     hrs = hours_remaining(case_dict.get("deadline_at"), now=_now)
 
@@ -309,6 +323,7 @@ async def case_report(
     # PDF via WeasyPrint
     try:
         from weasyprint import HTML as WH
+
         pdf_bytes = WH(string=html).write_pdf()
         return Response(
             content=pdf_bytes,
@@ -323,6 +338,7 @@ async def case_report(
 # ---------------------------------------------------------------------------
 # STIX export
 # ---------------------------------------------------------------------------
+
 
 @router.get("/cases/{case_id}/stix")
 async def export_stix(case_id: str, deps=Depends(get_tenant_session)):
@@ -346,6 +362,7 @@ async def export_stix(case_id: str, deps=Depends(get_tenant_session)):
     findings = [dict(r) for r in findings_rows.mappings()]
 
     from app.integrations.stix_export import export_case_bundle
+
     bundle = export_case_bundle(case_id, case["title"], findings)
 
     return Response(

@@ -3,8 +3,9 @@
 IDs are deterministic: UUIDv5 on (type, normalized_value) so round-trips
 preserve the same ID.
 """
+
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import stix2
@@ -34,7 +35,7 @@ def ioc_to_stix(ioc_type: str, value: str, first_seen: datetime | None = None) -
         name=f"{ioc_type}: {value}",
         pattern=pattern,
         pattern_type="stix",
-        valid_from=first_seen or datetime.now(timezone.utc),
+        valid_from=first_seen or datetime.now(UTC),
         indicator_types=["malicious-activity"],
     )
     return indicator.serialize(pretty=False)
@@ -42,9 +43,7 @@ def ioc_to_stix(ioc_type: str, value: str, first_seen: datetime | None = None) -
 
 def stix_bundle_from_iocs(iocs: list[tuple[str, str]]) -> str:
     """Return a serialised STIX 2.1 bundle from a list of (type, value) pairs."""
-    indicators = [
-        stix2.parse(ioc_to_stix(t, v), allow_custom=True) for t, v in iocs
-    ]
+    indicators = [stix2.parse(ioc_to_stix(t, v), allow_custom=True) for t, v in iocs]
     bundle = stix2.Bundle(objects=indicators, allow_custom=True)
     return bundle.serialize(pretty=True)
 

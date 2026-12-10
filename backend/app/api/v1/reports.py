@@ -3,10 +3,11 @@
 GET /reports/quick   returns CVEs, campaigns and tenant exposure data
                      for rendering the threat intelligence daily bulletin.
 """
+
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
@@ -19,6 +20,7 @@ router = APIRouter(tags=["reports"])
 
 def _redis():
     from app.workers.celery_app import celery
+
     return celery.backend.client
 
 
@@ -42,7 +44,8 @@ async def quick_report(
         tenant = {"id": None, "name": "Global View"}
 
     # Critical CVEs: KEV entries or EPSS > 0.6
-    cve_rows = await session.execute(text("""
+    cve_rows = await session.execute(
+        text("""
         SELECT
             v.cve_id,
             v.cvss_base_score,
@@ -60,11 +63,13 @@ async def quick_report(
             e.score DESC NULLS LAST,
             v.cvss_base_score DESC NULLS LAST
         LIMIT 8
-    """))
+    """)
+    )
     cves = [dict(r) for r in cve_rows.mappings()]
 
     # Active ransomware campaigns (last 21 days)
-    camp_rows = await session.execute(text("""
+    camp_rows = await session.execute(
+        text("""
         SELECT
             group_name,
             count(*) AS observations,
@@ -76,7 +81,8 @@ async def quick_report(
         HAVING count(*) >= 3
         ORDER BY observations DESC
         LIMIT 6
-    """))
+    """)
+    )
     campaigns = [dict(r) for r in camp_rows.mappings()]
 
     # Tenant exposure from Redis
@@ -94,7 +100,8 @@ async def quick_report(
         await session.execute(
             text("SELECT set_config('app.current_tenant_id', :tid, true)"), {"tid": str(tid)}
         )
-        ioc_rows = await session.execute(text("""
+        ioc_rows = await session.execute(
+            text("""
             SELECT f.id, f.level, f.sources, f.created_at, a.name AS asset_name
             FROM findings f
             JOIN assets a ON a.id = f.asset_id
@@ -102,12 +109,13 @@ async def quick_report(
               AND f.created_at >= now() - interval '7 days'
             ORDER BY f.created_at DESC
             LIMIT 5
-        """))
+        """)
+        )
         ioc_matches = [dict(r) for r in ioc_rows.mappings()]
 
     return {
         "tenant": tenant,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "cves": cves,
         "campaigns": campaigns,
         "exposure": exposure,

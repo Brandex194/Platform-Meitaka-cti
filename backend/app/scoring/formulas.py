@@ -12,6 +12,7 @@ Formulas (verbatim from spec):
   R_asset    = min(1, max(S'_i) + min(0.15, 0.05 * sum(S'_j for j != argmax)))
   R_tenant   = sum(beta_d * R_d)
 """
+
 from __future__ import annotations
 
 import math

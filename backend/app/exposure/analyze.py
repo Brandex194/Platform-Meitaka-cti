@@ -4,6 +4,7 @@ Returns the same numbers as the continuous pipeline â€” same function, same DB â
 so the "consistency test" is structural: we call compute_asset_score, we don't
 reimplement it.
 """
+
 from __future__ import annotations
 
 import logging
@@ -65,15 +66,17 @@ async def run_exposure(session: AsyncSession, tenant_id: str) -> dict:
         domain = _DOMAIN_FOR_REACHABILITY.get(asset["reachability"] or "internal", "infrastructure")
         domain_scores[domain] = max(domain_scores.get(domain, 0.0), computed["score"])
 
-        results.append({
-            "id": aid,
-            "name": asset["name"],
-            "reachability": asset["reachability"],
-            "criticality": asset["criticality"],
-            "score": computed["score"],
-            "level": computed["level"],
-            "findings": computed.get("why", []),
-        })
+        results.append(
+            {
+                "id": aid,
+                "name": asset["name"],
+                "reachability": asset["reachability"],
+                "criticality": asset["criticality"],
+                "score": computed["score"],
+                "level": computed["level"],
+                "findings": computed.get("why", []),
+            }
+        )
 
     # Sort assets by score descending (highest risk first)
     results.sort(key=lambda a: a["score"], reverse=True)

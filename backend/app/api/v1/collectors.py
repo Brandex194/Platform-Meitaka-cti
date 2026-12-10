@@ -2,7 +2,8 @@
 
 Keys are write-only: API never returns the plaintext, only the last 4 chars.
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel
 from sqlalchemy import text
 
@@ -22,7 +23,7 @@ class KeyWrite(BaseModel):
 class CollectorInfo(BaseModel):
     name: str
     enabled: bool
-    mode: str       # live | fixture | disabled
+    mode: str  # live | fixture | disabled
     missing_keys: list[str]
     keys: list[dict]  # [{"name": ..., "last4": ...}]
 
@@ -33,23 +34,20 @@ async def list_collectors(
     session: AsyncSession = Depends(get_session),
 ):
     # Import collectors to populate registry
-    import app.collectors.kev  # noqa: F401
-    import app.collectors.nvd  # noqa: F401
-    import app.collectors.epss  # noqa: F401
     import app.collectors.attack  # noqa: F401
-    import app.collectors.urlhaus  # noqa: F401
-    import app.collectors.threatfox  # noqa: F401
+    import app.collectors.epss  # noqa: F401
+    import app.collectors.hibp  # noqa: F401
+    import app.collectors.kev  # noqa: F401
+    import app.collectors.lookalike  # noqa: F401
+    import app.collectors.nvd  # noqa: F401
     import app.collectors.phishunt  # noqa: F401
     import app.collectors.ransomware_live  # noqa: F401
-    import app.collectors.lookalike  # noqa: F401
-    import app.collectors.hibp  # noqa: F401
+    import app.collectors.threatfox  # noqa: F401
+    import app.collectors.urlhaus  # noqa: F401
     from app.collectors.base import get_all
-    from app.core.crypto import decrypt
 
     # Fetch stored key names per collector
-    rows = await session.execute(
-        text("SELECT name, key_name, key_last4 FROM collector_configs")
-    )
+    rows = await session.execute(text("SELECT name, key_name, key_last4 FROM collector_configs"))
     stored: dict[str, list[dict]] = {}
     for r in rows.mappings():
         stored.setdefault(r["name"], []).append({"name": r["key_name"], "last4": r["key_last4"]})
@@ -64,13 +62,15 @@ async def list_collectors(
             mode = "disabled"
         else:
             mode = "live"
-        result.append(CollectorInfo(
-            name=c.name,
-            enabled=not bool(missing),
-            mode=mode,
-            missing_keys=missing,
-            keys=stored.get(c.name, []),
-        ))
+        result.append(
+            CollectorInfo(
+                name=c.name,
+                enabled=not bool(missing),
+                mode=mode,
+                missing_keys=missing,
+                keys=stored.get(c.name, []),
+            )
+        )
     return result
 
 
@@ -95,7 +95,9 @@ async def set_collector_key(
     )
     # audit: never log the key value
     await session.execute(
-        text("INSERT INTO audit_log (actor_id, action, entity_type, metadata) VALUES (:a, 'key_set', 'collector', :m)"),
+        text(
+            "INSERT INTO audit_log (actor_id, action, entity_type, metadata) VALUES (:a, 'key_set', 'collector', :m)"
+        ),
         {"a": _user.sub, "m": f'{{"collector": "{collector_name}", "key": "{body.key_name}"}}'},
     )
     await session.commit()

@@ -1,9 +1,10 @@
 import uuid
+
 from pydantic import BaseModel
 
 
 class AssetSoftwareCreate(BaseModel):
-    cpe: str           # CPE 2.3 string from NVD dictionary (guided input only)
+    cpe: str  # CPE 2.3 string from NVD dictionary (guided input only)
     version: str | None = None
     software_name: str | None = None
 

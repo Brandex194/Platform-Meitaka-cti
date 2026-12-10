@@ -1,7 +1,8 @@
 """Score endpoints: get asset/tenant score, why explanation, ScoreRule management."""
+
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import text
 
@@ -49,7 +50,5 @@ async def list_alerts(
     deps=Depends(get_tenant_session),
 ):
     session, _user = deps
-    rows = await session.execute(
-        text("SELECT * FROM alerts ORDER BY created_at DESC LIMIT 100")
-    )
+    rows = await session.execute(text("SELECT * FROM alerts ORDER BY created_at DESC LIMIT 100"))
     return [dict(r) for r in rows.mappings()]

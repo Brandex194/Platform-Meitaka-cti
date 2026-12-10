@@ -3,6 +3,7 @@
 Active campaign: malware family or ransomware group with ≥ CAMPAIGN_MIN_OBS
 observations in the last CAMPAIGN_DAYS days. Both values are configurable.
 """
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 

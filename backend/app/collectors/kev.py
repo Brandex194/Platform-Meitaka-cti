@@ -1,4 +1,5 @@
 """CISA KEV collector — public domain, no API key required."""
+
 import httpx
 import redis
 
@@ -13,7 +14,9 @@ class KevCollector(BaseCollector):
     schedule = "0 6 * * *"
 
     async def collect(self, keys: dict) -> None:
-        r = redis.from_url(str(__import__("app.core.config", fromlist=["settings"]).settings.redis_url))
+        r = redis.from_url(
+            str(__import__("app.core.config", fromlist=["settings"]).settings.redis_url)
+        )
         async with httpx.AsyncClient(timeout=30) as client:
             resp = await client.get(_URL)
             resp.raise_for_status()

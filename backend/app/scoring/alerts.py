@@ -7,11 +7,12 @@
 - Each alert stores the "why" payload at firing time
 - Tenant isolation: RLS applies to alerts table
 """
+
 from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import redis
 
@@ -66,11 +67,14 @@ async def fire_alert(
         if not is_rise:
             log.info(
                 "Score drop (informational): tenant=%s entity=%s %s→%s",
-                tenant_id, entity_id, level_from, level_to,
+                tenant_id,
+                entity_id,
+                level_from,
+                level_to,
             )
         return None
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     result = await session.execute(
         text("""
             INSERT INTO alerts
@@ -97,8 +101,13 @@ async def fire_alert(
 
 
 async def _dispatch_channels(
-    session, tenant_id: str, alert_id: str, entity_type: str,
-    entity_id: str, level_to: str, why: dict,
+    session,
+    tenant_id: str,
+    alert_id: str,
+    entity_type: str,
+    entity_id: str,
+    level_to: str,
+    why: dict,
 ) -> None:
     """Fire webhook and email. Failures are logged but do not block the alert."""
     from sqlalchemy import text
@@ -117,12 +126,19 @@ async def _dispatch_channels(
     await _send_email(tenant_id, alert_id, entity_type, entity_id, level_to)
 
 
-async def _send_webhook(url: str, alert_id: str, entity_type: str,
-                         entity_id: str, level_to: str, why: dict) -> None:
+async def _send_webhook(
+    url: str, alert_id: str, entity_type: str, entity_id: str, level_to: str, why: dict
+) -> None:
     try:
         import httpx
-        payload = {"alert_id": alert_id, "entity_type": entity_type,
-                   "entity_id": entity_id, "level": level_to, "why": why}
+
+        payload = {
+            "alert_id": alert_id,
+            "entity_type": entity_type,
+            "entity_id": entity_id,
+            "level": level_to,
+            "why": why,
+        }
         async with httpx.AsyncClient(timeout=5) as client:
             resp = await client.post(url, json=payload)
             resp.raise_for_status()
@@ -130,12 +146,14 @@ async def _send_webhook(url: str, alert_id: str, entity_type: str,
         log.warning("Webhook delivery failed for alert %s: %s", alert_id, exc)
 
 
-async def _send_email(tenant_id: str, alert_id: str, entity_type: str,
-                       entity_id: str, level_to: str) -> None:
+async def _send_email(
+    tenant_id: str, alert_id: str, entity_type: str, entity_id: str, level_to: str
+) -> None:
     """Send email via Mailpit (dev) or SMTP_HOST (prod)."""
     try:
-        import aiosmtplib
         from email.mime.text import MIMEText
+
+        import aiosmtplib
 
         host = settings.smtp_host if hasattr(settings, "smtp_host") else "localhost"
         port = getattr(settings, "smtp_port", 1025)

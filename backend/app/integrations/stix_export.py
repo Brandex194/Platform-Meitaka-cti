@@ -4,6 +4,7 @@ Reuses ioc_to_stix from the pipeline — same deterministic IDs.
 Each SDO is linked to its source via an external-reference; findings without
 sources raise so callers fail fast rather than produce sourceless STIX bundles.
 """
+
 from __future__ import annotations
 
 import logging
@@ -31,15 +32,11 @@ def export_case_bundle(case_id: str, case_title: str, findings: list[dict]) -> s
     for finding in findings:
         sources = finding.get("sources", [])
         if not sources:
-            raise ValueError(
-                f"Finding {finding.get('id')} has no sources — STIX export rejected"
-            )
+            raise ValueError(f"Finding {finding.get('id')} has no sources — STIX export rejected")
 
         for src in sources:
             ioc_value = src.get("id") or src.get("url") or ""
             ioc_type_raw = src.get("type", "")
-            source_url = src.get("url")
-
             if not ioc_value:
                 continue
 
@@ -48,6 +45,11 @@ def export_case_bundle(case_id: str, case_title: str, findings: list[dict]) -> s
                 sdo = stix2.parse(ioc_to_stix(ioc_type_raw, ioc_value), allow_custom=True)
                 objects.append(sdo)
             except Exception:
-                log.warning("STIX export: skipped IOC type=%s in case %s", ioc_type_raw, case_id, exc_info=True)
+                log.warning(
+                    "STIX export: skipped IOC type=%s in case %s",
+                    ioc_type_raw,
+                    case_id,
+                    exc_info=True,
+                )
 
     return stix2.Bundle(objects=objects, allow_custom=True)

@@ -3,6 +3,7 @@
 An event_id is a stable hash of the collector + type + normalised value.
 A duplicate insert is a no-op (ON CONFLICT DO NOTHING).
 """
+
 import hashlib
 
 from sqlalchemy import text
