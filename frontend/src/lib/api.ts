@@ -75,4 +75,25 @@ export const api = {
       `/reports/quick${tenantId ? `?tenant_id=${tenantId}` : ''}`
     ),
   },
+  attack: {
+    techniques: () => apiFetch<{ tactics: { id: string; label: string; techniques: { id: string; name: string }[] }[]; total: number }>('/attack/techniques'),
+    coverage: () => apiFetch<Record<string, number>>('/attack/coverage'),
+  },
+  arsenal: {
+    malware: (limit = 50) => apiFetch<{ name: string; victim_count: number; sectors: string[] | null; first_seen: string | null; last_seen: string | null }[]>(`/arsenal/malware?limit=${limit}`),
+    stats: () => apiFetch<{ families: number; total_victims: number; sectors_hit: number; latest_post: string | null }>('/arsenal/stats'),
+  },
+  sightings: {
+    list: (limit = 100, ioc_type?: string) => apiFetch<{ id: string; ioc_type: string; value: string; source: string | null; confidence: number | null; retrieved_at: string }[]>(
+      `/sightings?limit=${limit}${ioc_type ? `&ioc_type=${ioc_type}` : ''}`
+    ),
+    stats: () => apiFetch<{ total: number; sources: number; ioc_types: number; last_24h: number; last_7d: number }>('/sightings/stats'),
+  },
+  victimology: {
+    sectors: () => apiFetch<{ sector: string; count: number; groups: number; latest: string | null }[]>('/victimology/sectors'),
+    victims: (limit = 100, sector?: string, group?: string) => apiFetch<{ victim_name: string | null; victim_sector: string | null; group_name: string | null; published_at: string | null; source_url: string }[]>(
+      `/victimology/victims?limit=${limit}${sector ? `&sector=${encodeURIComponent(sector)}` : ''}${group ? `&group=${encodeURIComponent(group)}` : ''}`
+    ),
+    groups: () => apiFetch<{ group_name: string; victim_sector: string; count: number }[]>('/victimology/groups'),
+  },
 }

@@ -22,6 +22,10 @@ import { Observables } from './pages/Observables'
 import { KnowledgeGraph } from './pages/KnowledgeGraph'
 import { IntelReports } from './pages/IntelReports'
 import { ImportExport } from './pages/ImportExport'
+import { AttackMatrix } from './pages/AttackMatrix'
+import { Arsenal } from './pages/Arsenal'
+import { Sightings } from './pages/Sightings'
+import { Victimology } from './pages/Victimology'
 import { getRoles, getTenantId } from './lib/keycloak'
 import type { UserProfile } from './types'
 import { hasRole } from './types'
@@ -63,6 +67,12 @@ export function App() {
             <Route path="/alerts" element={<Alerts />} />
             <Route path="/scanner" element={<SecurityScanner />} />
             <Route path="/redteam" element={<RedTeam />} />
+
+            {/* Arsenal / Threat Intel */}
+            <Route path="/attack" element={<AttackMatrix />} />
+            <Route path="/arsenal" element={<Arsenal />} />
+            <Route path="/sightings" element={<Sightings />} />
+            <Route path="/victimology" element={<Victimology />} />
 
             {/* Knowledge Base */}
             <Route path="/observables" element={<Observables />} />

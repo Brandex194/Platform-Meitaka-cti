@@ -27,6 +27,10 @@ const I = {
   rules:       <svg viewBox="0 0 16 16"><path d="M8 1L14 4V9C14 12.3 11.3 14.9 8 16 4.7 14.9 2 12.3 2 9V4L8 1Z"/></svg>,
   scanner:     <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 3v5l3 2" strokeLinecap="round"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/></svg>,
   redteam:     <svg viewBox="0 0 16 16"><path d="M2 13L6 9M9 2l5 5-3 3-5-5z" strokeLinecap="round" strokeLinejoin="round"/><circle cx="4.5" cy="11.5" r="1.5"/></svg>,
+  attack:      <svg viewBox="0 0 16 16"><rect x="1" y="1" width="3" height="3" rx=".5"/><rect x="6" y="1" width="3" height="3" rx=".5"/><rect x="11" y="1" width="4" height="3" rx=".5"/><rect x="1" y="6" width="3" height="3" rx=".5"/><rect x="6" y="6" width="3" height="3" rx=".5"/><rect x="11" y="6" width="4" height="3" rx=".5" opacity=".4"/><rect x="1" y="11" width="3" height="4" rx=".5" opacity=".3"/><rect x="6" y="11" width="3" height="4" rx=".5"/><rect x="11" y="11" width="4" height="4" rx=".5" opacity=".5"/></svg>,
+  arsenal:     <svg viewBox="0 0 16 16"><path d="M4 12L2 14M12 4l2-2M4 4L2 2M12 12l2 2"/><rect x="5" y="5" width="6" height="6" rx="1"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/></svg>,
+  sightings:   <svg viewBox="0 0 16 16"><path d="M1 8S4 3 8 3s7 5 7 5-3 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.5"/></svg>,
+  victimology: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 2v6M8 2C5 4 3.5 6 3.5 8M8 2c3 2 4.5 4 4.5 6M2 8h12M8 14C5 12 3.5 10 3.5 8M8 14c3-2 4.5-4 4.5-6"/></svg>,
 }
 
 type NavItem = { label: string; to: string; icon: ReactNode; roles?: string[] }
@@ -46,6 +50,12 @@ const NAV_OPS: NavItem[] = [
   { label: 'Alerts',           to: '/alerts',       icon: I.alerts },
   { label: 'Security Scanner', to: '/scanner',      icon: I.scanner },
   { label: 'Red Team Ops',     to: '/redteam',      icon: I.redteam },
+]
+const NAV_ARSENAL: NavItem[] = [
+  { label: 'ATT&CK Matrix',  to: '/attack',       icon: I.attack },
+  { label: 'Malware Arsenal',to: '/arsenal',       icon: I.arsenal },
+  { label: 'Sightings',      to: '/sightings',     icon: I.sightings },
+  { label: 'Victimology',    to: '/victimology',   icon: I.victimology },
 ]
 const NAV_KB: NavItem[] = [
   { label: 'Observables',    to: '/observables',   icon: I.observables },
@@ -95,13 +105,13 @@ function useClock() {
   return t
 }
 
-const ALL_NAV = [...NAV_INTEL, ...NAV_OPS, ...NAV_KB, ...NAV_MGMT]
+const ALL_NAV = [...NAV_INTEL, ...NAV_OPS, ...NAV_ARSENAL, ...NAV_KB, ...NAV_MGMT]
 
 export function Layout({ user, children }: LayoutProps) {
   const { pathname } = useLocation()
   const clock = useClock()
   const f = (items: NavItem[]) => items.filter(n => !n.roles || hasRole(user, ...n.roles))
-  const intel = f(NAV_INTEL), ops = f(NAV_OPS), kb = f(NAV_KB), mgmt = f(NAV_MGMT)
+  const intel = f(NAV_INTEL), ops = f(NAV_OPS), arsenal = f(NAV_ARSENAL), kb = f(NAV_KB), mgmt = f(NAV_MGMT)
   const currentPage = ALL_NAV.find(n => n.to === pathname || (n.to !== '/' && pathname.startsWith(n.to + '/')))
 
   return (
@@ -128,6 +138,13 @@ export function Layout({ user, children }: LayoutProps) {
 
           <SbSection label="Operations" />
           {ops.map(n => <SbItem key={n.to} item={n} active={pathname === n.to || pathname.startsWith(n.to + '/')} />)}
+
+          {arsenal.length > 0 && (
+            <>
+              <SbSection label="Arsenal" />
+              {arsenal.map(n => <SbItem key={n.to} item={n} active={pathname === n.to} />)}
+            </>
+          )}
 
           {kb.length > 0 && (
             <>

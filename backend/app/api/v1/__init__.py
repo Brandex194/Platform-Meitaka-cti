@@ -11,6 +11,10 @@ from app.api.v1.reports import router as reports_router
 from app.api.v1.scores import router as scores_router
 from app.api.v1.software import router as software_router
 from app.api.v1.tenants import router as tenants_router
+from app.api.v1.attack import router as attack_router
+from app.api.v1.arsenal import router as arsenal_router
+from app.api.v1.sightings import router as sightings_router
+from app.api.v1.victimology import router as victimology_router
 
 router = APIRouter()
 router.include_router(health_router, tags=["health"])
@@ -24,3 +28,7 @@ router.include_router(dashboard_router)
 router.include_router(exposure_router)
 router.include_router(cases_router)
 router.include_router(reports_router)
+router.include_router(attack_router)
+router.include_router(arsenal_router)
+router.include_router(sightings_router)
+router.include_router(victimology_router)
