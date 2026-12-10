@@ -62,7 +62,7 @@ const NAV_MGMT: NavItem[] = [
 
 function SbSection({ label }: { label: string }) {
   return (
-    <div style={{ fontSize: '.64rem', fontWeight: 500, color: 'var(--text4)', letterSpacing: '.01em', padding: '10px 0 3px 20px', borderLeft: '2px solid rgba(245,158,11,.35)', margin: '4px 14px 2px 12px' }}>
+    <div style={{ fontSize: '.65rem', fontWeight: 500, color: 'var(--text4)', letterSpacing: '.01em', padding: '14px 14px 4px' }}>
       {label}
     </div>
   )
@@ -71,15 +71,17 @@ function SbSection({ label }: { label: string }) {
 function SbItem({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link to={item.to} style={{
-      display: 'flex', alignItems: 'center', gap: 9, padding: '6px 12px', margin: '1px 5px',
-      borderRadius: 'var(--r-sm)', fontSize: '.79rem', fontWeight: active ? 500 : 400,
+      display: 'flex', alignItems: 'center', gap: 10, padding: '7px 14px', margin: '1px 6px',
+      borderRadius: 'var(--r-sm)', fontSize: '.81rem', fontWeight: active ? 500 : 400,
       color: active ? 'var(--accent)' : 'var(--text3)',
-      background: active ? 'var(--accent-dim)' : 'transparent',
-      border: `1px solid ${active ? 'rgba(245,158,11,.12)' : 'transparent'}`,
+      background: active ? 'rgba(245,158,11,.08)' : 'transparent',
       textDecoration: 'none', transition: 'all var(--t-sm) var(--ease)', position: 'relative',
-    }}>
-      {active && <span style={{ position: 'absolute', left: -5, top: '50%', transform: 'translateY(-50%)', width: 2, height: 14, background: 'var(--accent)', borderRadius: '0 2px 2px 0' }} />}
-      <span style={{ width: 14, height: 14, flexShrink: 0, display: 'flex', alignItems: 'center', stroke: 'currentColor', fill: 'none', strokeWidth: 1.5 }}>
+    }}
+    onMouseOver={e => { if (!active) e.currentTarget.style.background = 'rgba(255,255,255,.04)'; e.currentTarget.style.color = active ? 'var(--accent)' : 'var(--text2)' }}
+    onMouseOut={e => { e.currentTarget.style.background = active ? 'rgba(245,158,11,.08)' : 'transparent'; e.currentTarget.style.color = active ? 'var(--accent)' : 'var(--text3)' }}
+    >
+      {active && <span style={{ position: 'absolute', left: 0, top: '20%', bottom: '20%', width: 3, background: 'var(--accent)', borderRadius: '0 3px 3px 0' }} />}
+      <span style={{ width: 15, height: 15, flexShrink: 0, display: 'flex', alignItems: 'center', stroke: 'currentColor', fill: 'none', strokeWidth: 1.5 }}>
         {item.icon}
       </span>
       <span>{item.label}</span>
@@ -93,26 +95,29 @@ function useClock() {
   return t
 }
 
+const ALL_NAV = [...NAV_INTEL, ...NAV_OPS, ...NAV_KB, ...NAV_MGMT]
+
 export function Layout({ user, children }: LayoutProps) {
   const { pathname } = useLocation()
   const clock = useClock()
   const f = (items: NavItem[]) => items.filter(n => !n.roles || hasRole(user, ...n.roles))
   const intel = f(NAV_INTEL), ops = f(NAV_OPS), kb = f(NAV_KB), mgmt = f(NAV_MGMT)
+  const currentPage = ALL_NAV.find(n => n.to === pathname || (n.to !== '/' && pathname.startsWith(n.to + '/')))
 
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       {/* Sidebar */}
-      <aside style={{ width: 192, flexShrink: 0, display: 'flex', flexDirection: 'column', background: 'var(--bg2)', borderRight: '1px solid var(--border)', overflowY: 'auto' }}>
+      <aside style={{ width: 220, flexShrink: 0, display: 'flex', flexDirection: 'column', background: 'var(--bg2)', borderRight: '1px solid var(--border)', overflowY: 'auto', boxShadow: '2px 0 10px rgba(0,0,0,.35)' }}>
         {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '14px 14px 10px', borderBottom: '1px solid var(--border)' }}>
-          <div style={{ width: 26, height: 26, borderRadius: 'var(--r-sm)', background: 'linear-gradient(135deg,rgba(245,158,11,.22),rgba(217,119,6,.1))', border: '1px solid rgba(245,158,11,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <svg viewBox="0 0 14 14" width={13} height={13} stroke="var(--accent)" fill="none" strokeWidth={1.5}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 14px 12px', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ width: 30, height: 30, borderRadius: 'var(--r-md)', background: 'linear-gradient(135deg,rgba(245,158,11,.28),rgba(217,119,6,.12))', border: '1px solid rgba(245,158,11,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 8px rgba(245,158,11,.12)' }}>
+            <svg viewBox="0 0 14 14" width={15} height={15} stroke="var(--accent)" fill="none" strokeWidth={1.5}>
               <path d="M7 1L13 4V8C13 10.8 10.3 13.1 7 14 3.7 13.1 1 10.8 1 8V4L7 1Z"/>
             </svg>
           </div>
           <div>
-            <div style={{ fontSize: '.8rem', fontWeight: 600, color: 'var(--text)', letterSpacing: '.04em' }}>Meitaka CTI</div>
-            <div style={{ fontSize: '.64rem', color: 'var(--text3)', fontFamily: 'var(--mono)' }}>v1.0</div>
+            <div style={{ fontSize: '.85rem', fontWeight: 600, color: 'var(--text)', letterSpacing: '.02em' }}>Meitaka CTI</div>
+            <div style={{ fontSize: '.63rem', color: 'var(--text4)', fontFamily: 'var(--mono)', marginTop: 1 }}>v1.0 · Threat Intelligence</div>
           </div>
         </div>
 
@@ -156,12 +161,24 @@ export function Layout({ user, children }: LayoutProps) {
       {/* Main */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Topbar */}
-        <div style={{ height: 36, flexShrink: 0, borderBottom: '1px solid var(--border)', background: 'var(--bg2)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 18px', gap: 14 }}>
+        <div style={{ height: 40, flexShrink: 0, borderBottom: '1px solid var(--border)', background: 'var(--bg2)', display: 'flex', alignItems: 'center', padding: '0 20px', gap: 14 }}>
+          {/* Breadcrumb */}
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, fontSize: '.76rem' }}>
+            <span style={{ color: 'var(--text4)' }}>Meitaka CTI</span>
+            {currentPage && currentPage.to !== '/' && (
+              <>
+                <span style={{ color: 'var(--text4)', opacity: .4 }}>/</span>
+                <span style={{ color: 'var(--text2)', fontWeight: 500 }}>{currentPage.label}</span>
+              </>
+            )}
+            {pathname === '/' && <span style={{ color: 'var(--text2)', fontWeight: 500 }}>Dashboard</span>}
+          </div>
+
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--mono)', fontSize: '.66rem', color: 'var(--low)' }}>
             <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--low)', animation: 'pulse 2s infinite' }} />
             LIVE
           </span>
-          <span style={{ fontFamily: 'var(--mono)', fontSize: '.68rem', background: 'var(--accent-dim)', border: '1px solid rgba(245,158,11,.2)', padding: '1px 7px', borderRadius: 'var(--r-xs)', color: 'var(--accent)' }}>
+          <span style={{ fontFamily: 'var(--mono)', fontSize: '.68rem', background: 'var(--accent-dim)', border: '1px solid rgba(245,158,11,.2)', padding: '2px 8px', borderRadius: 'var(--r-xs)', color: 'var(--accent)' }}>
             {user.roles.includes('super_admin') ? 'Super admin' : user.roles.includes('tenant_admin') ? 'Admin' : 'Analyst'}
           </span>
           <span style={{ fontFamily: 'var(--mono)', fontSize: '.66rem', color: 'var(--text4)' }}>{clock}</span>

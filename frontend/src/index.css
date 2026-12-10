@@ -4,15 +4,15 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
-/* ── Design tokens — SENTINEL AI palette ── */
+/* ── Design tokens — OpenCTI-inspired blue-navy palette ── */
 :root {
-  --bg:  #0b0e14;
-  --bg2: #0f1420;
-  --bg3: #131928;
-  --bg4: #182030;
-  --bg5: #1d2640;
+  --bg:  #0e1120;
+  --bg2: #131726;
+  --bg3: #181d2f;
+  --bg4: #1e2338;
+  --bg5: #232842;
 
-  --border:  rgba(255,255,255,.07);
+  --border:  rgba(255,255,255,.06);
   --border2: rgba(255,255,255,.11);
   --border3: rgba(245,158,11,.18);
 
@@ -34,9 +34,11 @@
   --font: 'Inter', system-ui, sans-serif;
   --mono: 'JetBrains Mono', 'Courier New', monospace;
 
-  --r-xs: 2px;  --r-sm: 3px;  --r-md: 5px;  --r-lg: 8px;  --r-full: 999px;
+  --r-xs: 3px;  --r-sm: 5px;  --r-md: 8px;  --r-lg: 12px;  --r-full: 999px;
   --t-sm: 140ms; --t-md: 220ms;
   --ease: cubic-bezier(.4,0,.2,1);
+  --shadow: 0 2px 10px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04);
+  --shadow-hover: 0 4px 16px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.07);
 }
 
 html, body, #root { height: 100%; }
@@ -60,32 +62,36 @@ body {
 @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
 @keyframes pulse   { 0%,100% { opacity: .5 } 50% { opacity: 1 } }
 
-/* ── Card ── */
+/* ── Card — MUI Paper elevation style ── */
 .cti-card {
   background: var(--bg2);
-  border: 1px solid var(--border);
-  border-top-color: rgba(255,255,255,.10);
+  border: none;
   border-radius: var(--r-md);
-  transition: border-color var(--t-sm) var(--ease);
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--t-sm) var(--ease);
   animation: fadeUp var(--t-md) var(--ease) both;
 }
-.cti-card:hover { border-color: var(--border2); border-top-color: rgba(255,255,255,.15); }
+.cti-card:hover { box-shadow: var(--shadow-hover); }
 
 .cti-card-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 9px 14px;
+  gap: 8px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border);
-  background: rgba(255,255,255,.018);
+  background: rgba(255,255,255,.025);
+  border-radius: var(--r-md) var(--r-md) 0 0;
 }
 .cti-card-title {
-  font-size: .71rem;
+  font-size: .73rem;
   font-weight: 500;
-  color: var(--text3);
-  letter-spacing: .02em;
+  color: var(--text2);
+  letter-spacing: .01em;
 }
-.cti-card-body { padding: 11px 14px; }
+.cti-card-body { padding: 12px 16px; }
+
+/* ── Row striping (OpenCTI list style) ── */
+.cti-row:nth-child(even) { background: rgba(255,255,255,.018); }
 
 /* ── Badges ── */
 .badge {
@@ -139,3 +145,33 @@ body {
 
 /* ── Mono text ── */
 .mono { font-family: var(--mono); }
+
+/* ── Page header (OpenCTI-style) ── */
+.cti-page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.cti-page-header-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--r-md);
+  background: var(--accent-dim);
+  border: 1px solid rgba(245,158,11,.2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  stroke: var(--accent); fill: none; stroke-width: 1.5;
+}
+.cti-page-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+.cti-page-subtitle {
+  font-size: .73rem;
+  color: var(--text3);
+  margin-top: 2px;
+}
