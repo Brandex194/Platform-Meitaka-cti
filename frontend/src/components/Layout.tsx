@@ -44,7 +44,6 @@ const NAV_OPS: NavItem[] = [
   { label: 'Cases',            to: '/cases',        icon: I.cases },
   { label: 'IOC Intelligence', to: '/ioc',          icon: I.ioc },
   { label: 'Dark Web Intel',   to: '/darkweb',      icon: I.darkweb },
-  { label: 'Exposure Ops',     to: '/exposure',     icon: I.exposure },
   { label: 'Quick Report',     to: '/quick-report', icon: I.quickreport },
   { label: 'Assets',           to: '/assets',       icon: I.assets },
   { label: 'Alerts',           to: '/alerts',       icon: I.alerts },

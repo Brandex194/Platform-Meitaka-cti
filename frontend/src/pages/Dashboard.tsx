@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { getRoles } from '../lib/keycloak'
@@ -8,6 +9,7 @@ import { IocMatches } from '../dashboard/IocMatches'
 import { TenantOverview } from '../dashboard/TenantOverview'
 
 export function Dashboard() {
+  const navigate = useNavigate()
   const isSuperAdmin = getRoles().includes('super_admin')
 
   const { data, isLoading, error } = useQuery({
@@ -69,6 +71,30 @@ export function Dashboard() {
             <IocMatches data={data.ioc_matches} />
           </>
         )}
+      </div>
+
+      {/* Exposure Intelligence entry point */}
+      <div
+        onClick={() => navigate('/exposure')}
+        style={{
+          marginTop: 10, padding: '14px 18px', background: 'var(--bg2)',
+          border: '1px solid var(--border)', borderRadius: 'var(--r-md)',
+          cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14,
+          transition: 'border-color var(--t-sm)',
+        }}
+        onMouseOver={e => (e.currentTarget.style.borderColor = 'rgba(245,158,11,.4)')}
+        onMouseOut={e => (e.currentTarget.style.borderColor = 'var(--border)')}
+      >
+        <span style={{ width: 32, height: 32, borderRadius: 'var(--r-sm)', background: 'rgba(245,158,11,.08)', border: '1px solid rgba(245,158,11,.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <svg viewBox="0 0 16 16" width={16} height={16} stroke="var(--accent)" fill="none" strokeWidth={1.5}>
+            <path d="M2 10L6 6L9 9L14 4"/><polyline points="12,4 14,4 14,6"/>
+          </svg>
+        </span>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: '.85rem', fontWeight: 600, color: 'var(--text)', marginBottom: 2 }}>Exposure Intelligence</div>
+          <div style={{ fontSize: '.72rem', color: 'var(--text3)' }}>Analisi esposizione CVE, asset critici e superficie d'attacco del tenant</div>
+        </div>
+        <span style={{ fontSize: '.75rem', color: 'var(--accent)', fontFamily: 'var(--mono)' }}>→</span>
       </div>
     </div>
   )

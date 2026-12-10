@@ -88,7 +88,16 @@ export function Arsenal() {
         })}
 
         {!isLoading && filtered.length === 0 && (
-          <div style={{ padding: 24, color: 'var(--text4)', fontSize: '.82rem', textAlign: 'center' }}>Nessuna famiglia trovata</div>
+          <div style={{ padding: 32, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: '.82rem', color: 'var(--text3)' }}>
+              {search ? 'Nessuna famiglia trovata per questa ricerca.' : 'Nessun dato — il collector ransomware_live non è ancora stato eseguito.'}
+            </div>
+            {!search && (
+              <div style={{ fontSize: '.75rem', color: 'var(--text4)', fontFamily: 'var(--mono)' }}>
+                Vai a <a href="/collectors" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Collectors</a> e avvia <strong style={{ color: 'var(--text3)' }}>ransomware_live</strong> per popolare l'Arsenal.
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>
