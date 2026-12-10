@@ -4,13 +4,15 @@ import { api } from '../lib/api'
 import { getRoles } from '../lib/keycloak'
 import { LevelBadge } from '../components/LevelBadge'
 import { WhyScore } from '../exposure/WhyScore'
+import { ExposureResult } from '../exposure/ExposureResult'
 import { TenantOverview } from '../dashboard/TenantOverview'
 import { IocMatches } from '../dashboard/IocMatches'
-import type { ExposureAsset, ExposureJob, RiskClient } from '../types'
+import type { ExposureAsset, ExposureJob, RiskClient, TenantExposureSummary } from '../types'
 
 export function Dashboard() {
   const isSuperAdmin = getRoles().includes('super_admin')
   const [selected, setSelected] = useState<RiskClient | null>(null)
+  const [selectedTenant, setSelectedTenant] = useState<TenantExposureSummary | null>(null)
   const [job, setJob] = useState<ExposureJob | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
   const [analysisError, setAnalysisError] = useState<string | null>(null)
@@ -93,11 +95,29 @@ export function Dashboard() {
 
   return (
     <div data-testid="dashboard">
-      {/* Super admin: TenantOverview + IOC */}
+      {/* Super admin: TenantOverview + inline exposure panel */}
       {isSuperAdmin ? (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          {tenantsExposure ? <TenantOverview data={tenantsExposure} /> : null}
-          <IocMatches data={iocMatches} />
+        <div style={{ display: 'flex', gap: 14, height: 'calc(100vh - 120px)', overflow: 'hidden' }}>
+          <div style={{ flex: selectedTenant ? '0 0 auto' : '1', maxWidth: selectedTenant ? 700 : '100%', overflowY: 'auto' }}>
+            {tenantsExposure ? <TenantOverview data={tenantsExposure} onSelect={t => setSelectedTenant(prev => prev?.id === t.id ? null : t)} /> : null}
+          </div>
+          {selectedTenant && (
+            <div style={{ flex: 1, overflowY: 'auto', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                <div>
+                  {selectedTenant.exposure && <LevelBadge level={selectedTenant.exposure.tenant_effective_level} />}
+                  <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', margin: '6px 0 2px' }}>{selectedTenant.name}</h2>
+                  <span style={{ fontSize: '.72rem', color: 'var(--text3)', fontFamily: 'var(--mono)' }}>Exposure Analysis</span>
+                </div>
+                <button onClick={() => setSelectedTenant(null)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', fontSize: '1rem' }}>✕</button>
+              </div>
+              {selectedTenant.exposure ? (
+                <ExposureResult result={selectedTenant.exposure} />
+              ) : (
+                <p style={{ fontSize: '.82rem', color: 'var(--text3)' }}>Nessuna analisi disponibile per questo tenant.</p>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <>

@@ -28,7 +28,7 @@ function DomainScore({ label, val }: { label: string; val: number }) {
   )
 }
 
-export function TenantOverview({ data }: { data: TenantExposureSummary[] }) {
+export function TenantOverview({ data, onSelect }: { data: TenantExposureSummary[]; onSelect?: (t: TenantExposureSummary) => void }) {
   const navigate = useNavigate()
 
   const withData   = data.filter(d => d.exposure)
@@ -83,7 +83,7 @@ export function TenantOverview({ data }: { data: TenantExposureSummary[] }) {
           return (
             <div
               key={t.id}
-              onClick={() => navigate('/exposure')}
+              onClick={() => onSelect ? onSelect(t) : navigate('/exposure')}
               style={{
                 display: 'grid',
                 gridTemplateColumns: '2.5fr 90px 100px 60px 60px 60px 80px',
