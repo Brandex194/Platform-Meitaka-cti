@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../lib/api'
 
@@ -59,7 +60,7 @@ export function AttackMatrix() {
           {/* Technique cells — render row by row */}
           {(() => {
             const maxRows = Math.max(...data.tactics.map(t => t.techniques.length))
-            const cells: JSX.Element[] = []
+            const cells: ReactElement[] = []
             for (let row = 0; row < maxRows; row++) {
               data.tactics.forEach((tac, col) => {
                 const tech = tac.techniques[row]

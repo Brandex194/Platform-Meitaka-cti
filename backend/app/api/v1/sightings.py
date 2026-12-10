@@ -1,4 +1,5 @@
 """IOC Sightings — public threat intelligence sighting log."""
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 
@@ -14,9 +15,8 @@ async def list_sightings(
     deps=Depends(get_tenant_session),
 ):
     session, _ = deps
-    type_filter = "AND p.ioc_type = :ioc_type" if ioc_type else ""
     rows = await session.execute(
-        text(f"""
+        text("""
             SELECT
                 s.id,
                 p.ioc_type,
@@ -28,7 +28,7 @@ async def list_sightings(
                 p.last_seen
             FROM ioc_sightings s
             JOIN public_iocs p ON p.id = s.ioc_id
-            {type_filter}
+            WHERE (:ioc_type IS NULL OR p.ioc_type = :ioc_type)
             ORDER BY s.retrieved_at DESC
             LIMIT :limit
         """),

@@ -1,4 +1,5 @@
 """Victimology — targeted sectors, regions and victims from ransomware intel."""
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 
@@ -35,24 +36,16 @@ async def victims(
     deps=Depends(get_tenant_session),
 ):
     session, _ = deps
-    filters = []
-    params: dict = {"limit": limit}
-    if sector:
-        filters.append("victim_sector ILIKE :sector")
-        params["sector"] = f"%{sector}%"
-    if group:
-        filters.append("group_name ILIKE :group")
-        params["group"] = f"%{group}%"
-    where = ("WHERE " + " AND ".join(filters)) if filters else ""
     rows = await session.execute(
-        text(f"""
+        text("""
             SELECT victim_name, victim_sector, group_name, published_at, source_url
             FROM ransomware_posts
-            {where}
+            WHERE (:sector IS NULL OR victim_sector ILIKE '%' || :sector || '%')
+              AND (:group IS NULL OR group_name ILIKE '%' || :group || '%')
             ORDER BY published_at DESC
             LIMIT :limit
         """),
-        params,
+        {"limit": limit, "sector": sector, "group": group},
     )
     return [dict(r) for r in rows.mappings()]
 

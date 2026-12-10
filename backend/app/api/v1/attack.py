@@ -1,4 +1,5 @@
 """ATT&CK technique matrix — reads from global attack_techniques table."""
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 
@@ -7,9 +8,18 @@ from app.core.rbac import get_tenant_session
 router = APIRouter(tags=["attack"])
 
 TACTICS_ORDER = [
-    "initial-access", "execution", "persistence", "privilege-escalation",
-    "defense-evasion", "credential-access", "discovery", "lateral-movement",
-    "collection", "command-and-control", "exfiltration", "impact",
+    "initial-access",
+    "execution",
+    "persistence",
+    "privilege-escalation",
+    "defense-evasion",
+    "credential-access",
+    "discovery",
+    "lateral-movement",
+    "collection",
+    "command-and-control",
+    "exfiltration",
+    "impact",
 ]
 
 TACTIC_LABELS = {
@@ -43,18 +53,19 @@ async def list_attack_techniques(deps=Depends(get_tenant_session)):
     # Group by tactic
     by_tactic: dict[str, list] = {t: [] for t in TACTICS_ORDER}
     for tech in techniques:
-        for tac in (tech.get("tactics") or []):
+        for tac in tech.get("tactics") or []:
             slug = tac.lower().replace(" ", "-")
             if slug in by_tactic:
-                by_tactic[slug].append({
-                    "id": tech["technique_id"],
-                    "name": tech["name"],
-                })
+                by_tactic[slug].append(
+                    {
+                        "id": tech["technique_id"],
+                        "name": tech["name"],
+                    }
+                )
 
     return {
         "tactics": [
-            {"id": t, "label": TACTIC_LABELS[t], "techniques": by_tactic[t]}
-            for t in TACTICS_ORDER
+            {"id": t, "label": TACTIC_LABELS[t], "techniques": by_tactic[t]} for t in TACTICS_ORDER
         ],
         "total": len(techniques),
     }

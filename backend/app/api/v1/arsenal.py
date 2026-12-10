@@ -1,4 +1,5 @@
 """Arsenal — malware families aggregated from ransomware_posts + ioc_sightings."""
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 
