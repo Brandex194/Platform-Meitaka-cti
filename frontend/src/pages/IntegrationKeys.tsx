@@ -78,7 +78,7 @@ export function IntegrationKeys() {
 
   return (
     <div data-testid="integration-keys-page">
-      <h1 style={{ marginBottom: 20, fontSize: '1.3rem', fontWeight: 700, color: 'var(--text)' }}>Gestione chiavi</h1>
+      <h1 style={{ marginBottom: 16, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)' }}>Gestione chiavi</h1>
       <Card title="Chiavi collector e integrazioni">
         <p style={{ fontSize: '.75rem', color: 'var(--text3)', paddingBottom: 10 }}>
           Le chiavi sono in sola scrittura — il valore non viene mai restituito dall'API.

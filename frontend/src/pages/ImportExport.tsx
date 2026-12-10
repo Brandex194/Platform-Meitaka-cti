@@ -9,7 +9,7 @@ export function ImportExport() {
     if (!stixText.trim()) return
     setImporting(true)
     try {
-      JSON.parse(stixText) // validate JSON
+      JSON.parse(stixText)
       setStatus({ ok: true, msg: 'Bundle STIX importato (simulazione — backend endpoint non ancora disponibile).' })
     } catch {
       setStatus({ ok: false, msg: 'JSON non valido. Incolla un bundle STIX 2.1 valido.' })
@@ -21,11 +21,10 @@ export function ImportExport() {
   const ta = { width: '100%', background: 'var(--bg3)', border: '1px solid var(--border2)', borderRadius: 'var(--r-sm)', padding: '9px 11px', fontFamily: 'var(--mono)', fontSize: '.75rem', color: 'var(--text)', outline: 'none', resize: 'vertical' as const, minHeight: 130, lineHeight: 1.6 }
 
   return (
-    <div data-testid="import-export-page">
-      <h1 style={{ marginBottom: 20, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)' }}>Import / Export</h1>
+    <div data-testid="import-export-page" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <h1 style={{ marginBottom: 4, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)' }}>Import / Export</h1>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        {/* Import STIX */}
         <div className="cti-card">
           <div className="cti-card-header"><h2 className="cti-card-title">Import STIX 2.1</h2></div>
           <div className="cti-card-body">
@@ -43,15 +42,14 @@ export function ImportExport() {
           </div>
         </div>
 
-        {/* Export options */}
         <div className="cti-card">
           <div className="cti-card-header"><h2 className="cti-card-title">Export</h2></div>
           <div className="cti-card-body">
             <p style={{ fontSize: '.75rem', color: 'var(--text3)', marginBottom: 12 }}>Esporta i dati della piattaforma in vari formati.</p>
             {[
               { label: 'Case Bundle STIX 2.1', desc: 'Tutti i casi aperti con IOC e relazioni', icon: '📦' },
-              { label: 'IOC CSV', desc: 'Lista indicatori in formato CSV', icon: '📊' },
-              { label: 'Asset Report JSON', desc: 'Asset e score di rischio', icon: '🖥' },
+              { label: 'IOC CSV',              desc: 'Lista indicatori in formato CSV',         icon: '📊' },
+              { label: 'Asset Report JSON',    desc: 'Asset e score di rischio per tenant',     icon: '🖥'  },
             ].map(e => (
               <div key={e.label} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: 'var(--bg3)', borderRadius: 'var(--r-sm)', marginBottom: 7, cursor: 'pointer', border: '1px solid var(--border2)' }}>
                 <span style={{ fontSize: '1.1rem' }}>{e.icon}</span>

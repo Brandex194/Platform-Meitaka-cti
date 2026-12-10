@@ -7,6 +7,57 @@ const TLP_COLOR: Record<string, string> = {
   WHITE: 'var(--text3)', GREEN: 'var(--low)', AMBER: 'var(--medium)', RED: 'var(--critical)',
 }
 
+const DEMO_REPORTS: IntelReport[] = [
+  {
+    id: 'demo-1',
+    title: 'LockBit 3.0 — Campagna settore finanziario italiano',
+    type: 'Threat Actor',
+    date: '2026-12-09',
+    tlp: 'AMBER',
+    summary: 'LockBit 3.0 ha intensificato le operazioni contro istituti finanziari italiani nel Q4 2026. Sono stati rilevati tentativi di accesso alle infrastrutture di Beta Finance e ACME Corp tramite phishing mirato. Il vettore principale è una campagna di spear-phishing che sfrutta CVE-2024-6387 per ottenere accesso iniziale, seguita da lateral movement via SMB relay.',
+    confidence: 87,
+    affected: 'Settore finanziario, manifatturiero',
+    iocs: ['185.220.101.47', 'update-cdn-secure.ru', '3395856ce81f2b7382dee726'],
+    mitre: ['T1486', 'T1490', 'T1566.001', 'T1021.002'],
+  },
+  {
+    id: 'demo-2',
+    title: 'APT28 — Campagna contro healthcare europeo',
+    type: 'Campaign',
+    date: '2026-12-07',
+    tlp: 'RED',
+    summary: 'APT28 (Fancy Bear) ha intensificato le operazioni contro ospedali e provider healthcare europei a partire da novembre 2026. Gamma Healthcare risulta tra i target secondari identificati. Il gruppo utilizza spearphishing e implant personalizzati per esfiltrazione di dati clinici e ricerche mediche. Presenza di C2 su infrastruttura TOR.',
+    confidence: 72,
+    affected: 'Settore healthcare, ricerca medica',
+    iocs: ['45.142.212.100', 'secure-health-update.net'],
+    mitre: ['T1566.001', 'T1059.001', 'T1041', 'T1071.001'],
+  },
+  {
+    id: 'demo-3',
+    title: 'CVE-2024-6387 — RCE OpenSSH actively exploited',
+    type: 'Vulnerability',
+    date: '2026-12-05',
+    tlp: 'GREEN',
+    summary: 'La vulnerabilità CVE-2024-6387 (regreSSHion) in OpenSSH è sfruttata attivamente in campagne opportunistiche contro server esposti su internet. Delta Energy ha asset internet-facing potenzialmente vulnerabili. CISA ha aggiunto la CVE al KEV il 04/12/2026. Patch disponibile in OpenSSH ≥ 9.8p1.',
+    confidence: 95,
+    affected: 'Settore energy, infrastrutture critiche',
+    iocs: ['89.248.165.0/24'],
+    mitre: ['T1190', 'T1210'],
+  },
+  {
+    id: 'demo-4',
+    title: 'Cl0p — Campagna supply chain e-commerce',
+    type: 'Campaign',
+    date: '2026-12-02',
+    tlp: 'AMBER',
+    summary: 'Il gruppo Cl0p ha avviato una campagna di compromissione supply chain rivolta a provider di piattaforme e-commerce. Epsilon Retail è esposta tramite un fornitore di plugin per il proprio stack e-commerce. Il vettore iniziale sfrutta una vulnerabilità 0-day in un componente di terze parti. Raccomandato audit immediato delle dipendenze software.',
+    confidence: 68,
+    affected: 'Settore retail, e-commerce',
+    iocs: ['http://malicious.shop/pay', 'cdn-static-assets.top'],
+    mitre: ['T1195.002', 'T1486', 'T1485'],
+  },
+]
+
 export function IntelReports() {
   const [selected, setSelected] = useState<IntelReport | null>(null)
 
@@ -16,20 +67,23 @@ export function IntelReports() {
     staleTime: 5 * 60_000,
   })
 
+  const reports = data.length > 0 ? data : DEMO_REPORTS
+  const isDemo = !isLoading && data.length === 0
+
   return (
     <div data-testid="intel-reports-page" style={{ display: 'flex', gap: 14, height: 'calc(100vh - 100px)', overflow: 'hidden' }}>
       <div style={{ flex: selected ? '0 0 340px' : '1', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <h1 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)' }}>Intel Reports</h1>
-          <span style={{ fontFamily: 'var(--mono)', fontSize: '.72rem', color: 'var(--text3)' }}>{data.length} report</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {isDemo && <span style={{ fontSize: '.67rem', color: 'var(--medium)', fontFamily: 'var(--mono)', background: 'rgba(234,179,8,.08)', padding: '1px 7px', borderRadius: 3, border: '1px solid rgba(234,179,8,.2)' }}>demo</span>}
+            <span style={{ fontFamily: 'var(--mono)', fontSize: '.72rem', color: 'var(--text3)' }}>{reports.length} report</span>
+          </div>
         </div>
 
         {isLoading && <p style={{ color: 'var(--text3)', fontSize: '.82rem' }}>Caricamento…</p>}
-        {!isLoading && data.length === 0 && (
-          <p style={{ color: 'var(--text3)', fontSize: '.82rem' }}>Nessun report disponibile — avvia i collector per raccogliere dati.</p>
-        )}
 
-        {data.map(r => (
+        {reports.map(r => (
           <div key={r.id} className="cti-card" onClick={() => setSelected(selected?.id === r.id ? null : r)}
             style={{ padding: '13px 14px', cursor: 'pointer', borderColor: selected?.id === r.id ? 'var(--accent)' : undefined }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>

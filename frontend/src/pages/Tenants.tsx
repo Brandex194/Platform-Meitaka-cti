@@ -28,7 +28,7 @@ export function Tenants() {
 
   return (
     <div data-testid="tenants-page">
-      <h1 style={{ marginBottom: 20, fontSize: '1.3rem', fontWeight: 700, color: 'var(--text)' }}>Tenant</h1>
+      <h1 style={{ marginBottom: 16, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)' }}>Tenant</h1>
 
       <Card title="Crea tenant" data-testid="card-create-tenant">
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

@@ -33,7 +33,7 @@ export function ScoreRules() {
 
   return (
     <div data-testid="score-rules-page">
-      <h1 style={{ marginBottom: 20, fontSize: '1.3rem', fontWeight: 700, color: 'var(--text)' }}>Regole di scoring</h1>
+      <h1 style={{ marginBottom: 16, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)' }}>Regole di scoring</h1>
       <Card title="Parametri attivi" data-testid="card-score-rules">
         {isLoading && <p style={{ color: 'var(--text3)', fontSize: '.82rem' }}>Caricamento…</p>}
         {data && (
