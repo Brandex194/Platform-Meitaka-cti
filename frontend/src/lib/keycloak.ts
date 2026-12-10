@@ -20,6 +20,15 @@ export function getToken(): string {
   return kc.token ?? ''
 }
 
+export async function ensureToken(): Promise<string> {
+  try {
+    await kc.updateToken(5) // refresh if token expires in < 5 s
+  } catch {
+    kc.login()
+  }
+  return kc.token ?? ''
+}
+
 export function getRoles(): string[] {
   const realm = kc.tokenParsed?.realm_access?.roles ?? []
   const client = kc.tokenParsed?.resource_access?.['meitaka-api']?.roles ?? []

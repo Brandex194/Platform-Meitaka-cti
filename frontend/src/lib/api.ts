@@ -1,14 +1,15 @@
-import { getToken } from './keycloak'
+import { ensureToken } from './keycloak'
 import type { Alert, Asset, AttackGraph, Case, CollectorInfo, DashboardSummary, ExposureJob, QuickReportData, ScoreRule, Tenant } from '../types'
 
 const BASE = '/api/v1'
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = await ensureToken()
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${getToken()}`,
+      Authorization: `Bearer ${token}`,
       ...(init?.headers ?? {}),
     },
   })
