@@ -50,12 +50,7 @@ const NAV_OPS: NavItem[] = [
   { label: 'Security Scanner', to: '/scanner',      icon: I.scanner },
   { label: 'Red Team Ops',     to: '/redteam',      icon: I.redteam },
 ]
-const NAV_ARSENAL: NavItem[] = [
-  { label: 'ATT&CK Matrix',  to: '/attack',       icon: I.attack },
-  { label: 'Malware Arsenal',to: '/arsenal',       icon: I.arsenal },
-  { label: 'Sightings',      to: '/sightings',     icon: I.sightings },
-  { label: 'Victimology',    to: '/victimology',   icon: I.victimology },
-]
+const NAV_ARSENAL: NavItem[] = []
 const NAV_KB: NavItem[] = [
   { label: 'Observables',    to: '/observables',   icon: I.observables },
   { label: 'Knowledge Graph',to: '/graph',         icon: I.graph },
